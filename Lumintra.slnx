@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Lumintra.Hardware/Lumintra.Hardware.csproj" />
+    <Project Path="src/Lumintra.Services/Lumintra.Services.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Lumintra.Hardware.Tests/Lumintra.Hardware.Tests.csproj" />
+    <Project Path="tests/Lumintra.Services.Tests/Lumintra.Services.Tests.csproj" />
+  </Folder>
+  <Project Path="src/Lumintra.Core/Lumintra.Core.csproj" />
+  <Project Path="src/Lumintra/Lumintra.csproj" />
+  <Project Path="tests/Lumintra.Tests/Lumintra.Tests.csproj" />
+</Solution>
