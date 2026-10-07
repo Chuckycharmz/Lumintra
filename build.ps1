@@ -137,7 +137,7 @@ try {
             if ($LASTEXITCODE -ne 0) { throw 'Publication portable echouee.' }
             $files = @(Get-ChildItem $portable -Recurse -File)
             if ($files.Count -ne 1 -or $files[0].Name -ne 'Lumintra.exe') { throw 'La publication portable doit contenir uniquement Lumintra.exe.' }
-            $archive = "artifacts/Lumintra-0.1.0-$Runtime.zip"
+            $archive = "artifacts/Lumintra-1.0.0-$Runtime.zip"
             Compress-Archive -Path "$portable/Lumintra.exe" -DestinationPath $archive -Force
             Get-Item "$portable/Lumintra.exe" | Select-Object FullName, Length
             Get-FileHash "$portable/Lumintra.exe", $archive -Algorithm SHA256 | Format-List

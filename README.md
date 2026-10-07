@@ -9,7 +9,7 @@ service cloud, filtre visuel, telemetrie ou acces reseau dans l'application.
 1. Copier **uniquement** `artifacts/portable/win-x64/Lumintra.exe` dans un dossier
    utilisateur permanent, par exemple `%LOCALAPPDATA%\Programs\Lumintra`.
    Ce fichier suffit pour partager l'application. Le ZIP facultatif
-   `artifacts/Lumintra-0.1.0-win-x64.zip` contient lui aussi uniquement cet EXE.
+   `artifacts/Lumintra-1.0.0-win-x64.zip` contient lui aussi uniquement cet EXE.
 2. Double-cliquer sur `Lumintra.exe`. Aucun installateur, fichier DLL voisin,
    acces Internet ou runtime .NET a installer : tout est inclus dans l'executable.
 3. Au premier lancement normal, le panneau s'ouvre et le demarrage avec Windows
