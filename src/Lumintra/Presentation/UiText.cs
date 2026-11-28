@@ -37,4 +37,6 @@ internal static class UiText
     public static string RestartFailed => WithLog("RestartFailed");
     public static string LaunchFailed => WithLog("LaunchFailed");
     public static string StartupResult(bool enabled) => Text(enabled ? "StartupOn" : "StartupOff");
+    public static string TrayBrightness(int percent) => LocalizedText.Format(Language, "TrayBrightness", percent);
+    public static string TrayNoAdjustable => Text("TrayNoAdjustable");
 }

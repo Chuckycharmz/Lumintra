@@ -23,6 +23,16 @@ public readonly record struct BrightnessRange(uint Minimum, uint Maximum)
     public static byte NearestLevel(IEnumerable<byte> levels, uint value) =>
         levels.OrderBy(level => Math.Abs((long)level - value)).ThenBy(level => level).First();
 
+    public const int WheelNotch = 120;
+
+    // One wheel notch (120) moves by one step; partial deltas from precision touchpads still move by one step.
+    public static int Step(int current, int wheelDelta, int step = 5)
+    {
+        var notches = wheelDelta / WheelNotch;
+        if (notches == 0) notches = Math.Sign(wheelDelta);
+        return (int)Math.Clamp((long)current + (long)notches * step, 0, 100);
+    }
+
     private void EnsureValid()
     {
         if (!IsValid)

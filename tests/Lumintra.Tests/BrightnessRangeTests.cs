@@ -39,6 +39,30 @@ public class BrightnessRangeTests
         Assert.Equal((byte)40, BrightnessRange.NearestLevel([0, 20, 40, 60, 100], 48));
 
     [Theory]
+    [InlineData(98, 120, 100)]
+    [InlineData(100, 120, 100)]
+    [InlineData(90, 480, 100)]
+    public void StepUpClampsAt100(int current, int wheelDelta, int expected) =>
+        Assert.Equal(expected, BrightnessRange.Step(current, wheelDelta));
+
+    [Theory]
+    [InlineData(3, -120, 0)]
+    [InlineData(0, -120, 0)]
+    [InlineData(10, -480, 0)]
+    public void StepDownClampsAt0(int current, int wheelDelta, int expected) =>
+        Assert.Equal(expected, BrightnessRange.Step(current, wheelDelta));
+
+    [Theory]
+    [InlineData(50, 120, 55)]
+    [InlineData(50, -120, 45)]
+    [InlineData(50, 240, 60)]
+    [InlineData(50, 30, 55)]
+    [InlineData(50, -30, 45)]
+    [InlineData(50, 0, 50)]
+    public void StepUsesFivePercent(int current, int wheelDelta, int expected) =>
+        Assert.Equal(expected, BrightnessRange.Step(current, wheelDelta));
+
+    [Theory]
     [InlineData("en", "The brightness range is invalid.")]
     [InlineData("fr", "La plage de luminosité est invalide.")]
     [InlineData("fr-CA", "La plage de luminosité est invalide.")]

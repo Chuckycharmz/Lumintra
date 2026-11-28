@@ -4,6 +4,7 @@
     <Project Path="src/Lumintra.Services/Lumintra.Services.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Lumintra.App.Tests/Lumintra.App.Tests.csproj" />
     <Project Path="tests/Lumintra.Hardware.Tests/Lumintra.Hardware.Tests.csproj" />
     <Project Path="tests/Lumintra.Services.Tests/Lumintra.Services.Tests.csproj" />
   </Folder>

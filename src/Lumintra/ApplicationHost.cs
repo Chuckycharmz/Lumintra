@@ -28,6 +28,9 @@ internal sealed class ApplicationHost
     private MenuItem _detectItem = null!;
     private readonly DispatcherTimer _displayDebounce;
     private readonly DispatcherTimer _availabilityTimer;
+    private readonly DispatcherTimer _wheelTimer;
+    private readonly TrayWheel _trayWheel;
+    private int _wheelDelta;
     private readonly DetectionRecovery _recovery;
     private readonly DisplayPowerNotifications _displayPower;
     private readonly HwndSource _powerSource;
@@ -76,6 +79,10 @@ internal sealed class ApplicationHost
         };
         _displayDebounce = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(900) };
         _displayDebounce.Tick += (_, _) => { _displayDebounce.Stop(); _ = DetectAsync(automatic: true); };
+        _wheelTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
+        _wheelTimer.Tick += (_, _) => ApplyWheel();
+        _trayWheel = new TrayWheel(_tray, _application.Dispatcher, OnTrayWheel);
+        _trayWheel.Left += () => { if (!_closing) _tray.Text = AppIdentity.DisplayName; };
         _availabilityTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
         _availabilityTimer.Tick += OnAvailabilityTick;
         _recovery = new DetectionRecovery(TryRecoverAsync);
@@ -342,6 +349,22 @@ internal sealed class ApplicationHost
         }
     }
 
+    private void OnTrayWheel(int delta)
+    {
+        if (_closing) return;
+        _wheelDelta += delta;
+        if (!_wheelTimer.IsEnabled) _wheelTimer.Start();
+    }
+
+    private void ApplyWheel()
+    {
+        _wheelTimer.Stop();
+        var delta = _wheelDelta;
+        _wheelDelta = 0;
+        if (_closing || delta == 0) return;
+        _tray.Text = _model.StepAll(delta) is { } percent ? UiText.TrayBrightness(percent) : UiText.TrayNoAdjustable;
+    }
+
     private void OnAvailabilityTick(object? sender, EventArgs args)
     {
         if (_closing || !_recovery.NeedsDetection) { _availabilityTimer.Stop(); return; }
@@ -506,6 +529,8 @@ internal sealed class ApplicationHost
 
     private void StopDetectionMonitoring()
     {
+        _wheelTimer.Stop();
+        _trayWheel.Dispose();
         _displayDebounce.Stop();
         _availabilityTimer.Stop();
         _recovery.Dispose();

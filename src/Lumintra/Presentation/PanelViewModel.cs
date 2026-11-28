@@ -25,6 +25,18 @@ public sealed class PanelViewModel : Observable
     public bool ShowStatus => Monitors.Count == 0;
     public string Count => UiText.DisplayCount(Monitors.Count);
 
+    public int? StepAll(int wheelDelta)
+    {
+        var adjustable = Monitors.Where(monitor => monitor.CanControl).ToList();
+        if (adjustable.Count == 0) return null;
+        foreach (var monitor in adjustable)
+            monitor.Brightness = BrightnessRange.Step((int)Math.Round(monitor.Brightness), wheelDelta);
+        return Average(adjustable);
+    }
+
+    private static int Average(IReadOnlyCollection<MonitorViewModel> monitors) =>
+        (int)Math.Round(monitors.Average(monitor => monitor.Brightness), MidpointRounding.AwayFromZero);
+
     public void Replace(IEnumerable<MonitorSnapshot> monitors, HardwareClient client)
         => Replace(monitors, (id, percent) => client.SetAsync(id, percent));
 
