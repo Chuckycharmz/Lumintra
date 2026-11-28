@@ -161,3 +161,9 @@ Requirements: Windows 11 and the .NET 10 SDK (`global.json`). From the repositor
 `Publish` fails if the output folder contains anything other than `Lumintra.exe`.
 Architecture, protocols, validation and known limitations are described (in French) in
 [docs/TECHNICAL.md](docs/TECHNICAL.md).
+
+## Licence / License
+
+Code sous licence MIT — voir [LICENSE](LICENSE). Les composants tiers gardent leur propre licence (voir les avis intégrés à l'EXE).
+
+MIT-licensed — see [LICENSE](LICENSE). Third-party components keep their own licenses (see the notices embedded in the EXE).
