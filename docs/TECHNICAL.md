@@ -110,10 +110,15 @@ temporaire puis remplacement).
 L'état du démarrage est lu dans `HKCU\...\Run` et `StartupApproved`, et non deviné à partir
 des préférences. Un veto du Gestionnaire des tâches est respecté : réactiver dans
 Paramètres Windows > Applications > Démarrage. Si l'entrée `Run` existe mais pointe vers
-un autre chemin (EXE déplacé), l'EXE publié en fichier unique la réécrit au lancement
-suivant, sauf si Windows a désactivé le démarrage. Une sortie de compilation
-(`bin\Debug`, `bin\Release`, détectée par `Assembly.Location` non vide) ne la modifie
-jamais et affiche seulement l'avertissement « ne correspond pas ».
+un autre chemin (EXE déplacé), l'EXE portable publié la réécrit au lancement suivant, sauf
+si Windows a désactivé le démarrage. L'EXE portable est reconnu par la métadonnée
+d'assembly `LumintraPortable=true`, ajoutée uniquement par le profil
+`Properties/PublishProfiles/Portable.pubxml` (`Assembly.Location` ne convient pas : avec
+`IncludeAllContentForSelfExtract`, les assemblys sont chargés depuis le dossier
+d'extraction). Une sortie `dotnet build` (`bin\Debug`, `bin\Release`) ne modifie jamais
+l'entrée et affiche seulement l'avertissement « ne correspond pas ». Le commutateur caché
+`Lumintra.exe --startup-diagnostics <fichier>` écrit `portable=true|false`;
+`-Task TestPortable` vérifie qu'il vaut `true` pour l'EXE publié.
 
 ## Personnalisation
 

@@ -65,6 +65,11 @@ try {
                         Get-Content $report
                     }
                 }
+                $diagnostics = Join-Path $results 'startup-diagnostics.txt'
+                $process = Start-Process $isolatedApp -ArgumentList '--startup-diagnostics', ('"' + $diagnostics + '"') -PassThru -Wait
+                if ($process.ExitCode -ne 0 -or (Get-Content $diagnostics -Raw).Trim() -ne 'portable=true') {
+                    throw "L'EXE portable ne porte pas le marqueur LumintraPortable : $diagnostics"
+                }
                 $notices = Join-Path $results 'export-licenses'
                 $sourceHash = (Get-FileHash assets/lucide/LICENSE -Algorithm SHA256).Hash
                 if ((Get-FileHash (Join-Path $notices 'Lucide-LICENSE.txt') -Algorithm SHA256).Hash -ne $sourceHash) {

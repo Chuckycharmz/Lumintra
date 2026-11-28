@@ -7,6 +7,9 @@ namespace Lumintra.App.Tests;
 public sealed class TrayWheelTests
 {
     [Fact]
+    public void BuildOutputIsNotThePortableApp() => Assert.False(AppBuild.IsPortable);
+
+    [Fact]
     public void TrayIconIdentityIsReadable()
     {
         using var icon = new Forms.NotifyIcon { Icon = System.Drawing.SystemIcons.Application };

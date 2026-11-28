@@ -17,7 +17,7 @@ internal sealed class ApplicationHost
 {
     private readonly Application _application;
     private readonly SettingsStore _store;
-    private readonly StartupService _startup = new();
+    private readonly StartupService _startup = new(AppBuild.IsPortable);
     private readonly HardwareClient _hardware = new();
     private readonly PanelViewModel _model = new();
     private readonly PanelWindow _window;

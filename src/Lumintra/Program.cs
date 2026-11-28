@@ -27,6 +27,19 @@ public static class Program
             }
         }
 
+        if (arguments.Length == 2 && arguments[0] == "--startup-diagnostics")
+        {
+            try
+            {
+                File.WriteAllText(Path.GetFullPath(arguments[1]), $"portable={AppBuild.IsPortable.ToString().ToLowerInvariant()}\n");
+                return 0;
+            }
+            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+            {
+                return 1;
+            }
+        }
+
         if (arguments.Contains("--hardware-worker"))
         {
             Console.InputEncoding = System.Text.Encoding.UTF8;

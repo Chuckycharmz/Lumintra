@@ -20,5 +20,6 @@
     <None Include="../../assets/lucide/README.md" Link="licenses/Lucide-SOURCES.md" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="$(PortableNoticesArchive)" LogicalName="Lumintra.Notices.zip" Condition="'$(PortableNoticesArchive)' != '' And Exists('$(PortableNoticesArchive)')" />
     <InternalsVisibleTo Include="Lumintra.App.Tests" />
+    <AssemblyMetadata Include="LumintraPortable" Value="true" Condition="'$(LumintraPortable)' == 'true'" />
   </ItemGroup>
 </Project>
