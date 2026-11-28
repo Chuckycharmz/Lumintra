@@ -51,7 +51,7 @@ public static class HardwareServer
                 }
                 catch (JsonException)
                 {
-                    response = new(Error: LocalizedText.Choose("Invalid JSON request.", "Requete JSON invalide."));
+                    response = new(Error: LocalizedText.Choose("Invalid JSON request.", "Requête JSON invalide."));
                 }
                 catch (Exception exception) when (exception is not OutOfMemoryException)
                 {

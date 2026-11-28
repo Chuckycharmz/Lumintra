@@ -34,7 +34,7 @@ public sealed class SingleInstanceTests
 
     [Theory]
     [InlineData("en", "The mutex must be used and released on the UI thread that acquired it.")]
-    [InlineData("fr", "Le mutex doit etre utilise et libere sur le thread UI qui l'a acquis.")]
+    [InlineData("fr", "Le mutex doit être utilisé et libéré sur le thread UI qui l'a acquis.")]
     public void WrongThreadCannotReleaseOwnershipAndOwnerCanStillDispose(string language, string expected)
     {
         using var instance = new SingleInstance($@"Local\Lumintra.Tests.{Guid.NewGuid():N}");

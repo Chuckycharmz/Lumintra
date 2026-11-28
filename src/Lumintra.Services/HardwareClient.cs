@@ -37,7 +37,7 @@ public sealed class HardwareClient : IAsyncDisposable
     public HardwareClient(string? executablePath = null) : this(executablePath,
         DefaultDetectTimeout, DefaultSetTimeout, DefaultShutdownTimeout,
         startInfo => Process.Start(startInfo) ?? throw new InvalidOperationException(
-            LocalizedText.Choose("The worker did not start.", "Le worker n'a pas demarre."))) { }
+            LocalizedText.Choose("The worker did not start.", "Le worker n'a pas démarré."))) { }
 
     internal HardwareClient(string? executablePath, TimeSpan detectTimeout, TimeSpan setTimeout,
         TimeSpan shutdownTimeout, Func<ProcessStartInfo, Process> startProcess,
@@ -122,11 +122,11 @@ public sealed class HardwareClient : IAsyncDisposable
                 var line = await process.StandardOutput.ReadLineAsync(inFlight.Token).ConfigureAwait(false);
                 if (line is null)
                     throw new IOException(LocalizedText.Choose(
-                        "The worker closed its output without a response.", "Le worker a ferme sa sortie sans reponse."));
+                        "The worker closed its output without a response.", "Le worker a fermé sa sortie sans réponse."));
                 var response = JsonSerializer.Deserialize<HardwareResponse>(line, JsonOptions)
-                    ?? throw new JsonException(LocalizedText.Choose("Null JSON response.", "Reponse JSON nulle."));
+                    ?? throw new JsonException(LocalizedText.Choose("Null JSON response.", "Réponse JSON nulle."));
                 if (response.Error is null && (isDetect ? response.Monitors is null : response.Brightness is null))
-                    throw new JsonException(LocalizedText.Choose("Incomplete JSON response.", "Reponse JSON incomplete."));
+                    throw new JsonException(LocalizedText.Choose("Incomplete JSON response.", "Réponse JSON incomplète."));
                 inFlight.Token.ThrowIfCancellationRequested();
                 if (isDetect)
                     detected = response.Error is null;
@@ -139,10 +139,10 @@ public sealed class HardwareClient : IAsyncDisposable
                 ObjectDisposedException.ThrowIf(Volatile.Read(ref disposed) != 0, this);
                 return new(Error: LocalizedText.Choose(
                     $"Timeout for {request.Command} ({timeout.TotalSeconds:g} s). ",
-                    $"Delai depasse pour {request.Command} ({timeout.TotalSeconds:g} s). ") +
+                    $"Délai dépassé pour {request.Command} ({timeout.TotalSeconds:g} s). ") +
                     (stopError ?? LocalizedText.Choose(
                         "Worker stopped; detect displays again before making adjustments.",
-                        "Worker arrete; relancez la detection avant tout reglage.")));
+                        "Worker arrêté; relancez la détection avant tout réglage.")));
             }
             catch (Exception exception) when (exception is IOException or JsonException or Win32Exception or InvalidOperationException or UnauthorizedAccessException)
             {
@@ -152,7 +152,7 @@ public sealed class HardwareClient : IAsyncDisposable
                     $"Communication avec le worker impossible : {exception.Message} ") +
                     (stopError ?? LocalizedText.Choose(
                         "Detect displays again before making adjustments.",
-                        "Relancez la detection avant tout reglage.")));
+                        "Relancez la détection avant tout réglage.")));
             }
         }
         finally
@@ -231,8 +231,8 @@ public sealed class HardwareClient : IAsyncDisposable
                 shutdownError = LocalizedText.Choose(
                     $"Shutdown of worker PID {processId} not confirmed: {killError} {stopError} " +
                     "No new worker will be started. Check this PID in Task Manager and end it before restarting Lumintra; if that is not possible, restart Windows.",
-                    $"Arret du worker PID {processId} non confirme : {killError} {stopError} " +
-                    "Aucun nouveau worker ne sera lance. Verifiez ce PID dans le Gestionnaire des taches et terminez-le avant de redemarrer Lumintra; si impossible, redemarrez Windows.");
+                    $"Arrêt du worker PID {processId} non confirmé : {killError} {stopError} " +
+                    "Aucun nouveau worker ne sera lancé. Vérifiez ce PID dans le Gestionnaire des tâches et terminez-le avant de redémarrer Lumintra; si impossible, redémarrez Windows.");
         }
         var cleanupError = await TryShutdownStepAsync(async token =>
         {
@@ -252,7 +252,7 @@ public sealed class HardwareClient : IAsyncDisposable
         if (cleanupError is not null)
             shutdownError = (shutdownError ?? "") + LocalizedText.Choose(
                 $" Cleanup of worker PID {processId} incomplete: {cleanupError} Restart Lumintra after checking that this PID has stopped.",
-                $" Nettoyage du worker PID {processId} incomplet : {cleanupError} Redemarrez Lumintra apres avoir verifie l'arret de ce PID.");
+                $" Nettoyage du worker PID {processId} incomplet : {cleanupError} Redémarrez Lumintra après avoir vérifié l'arrêt de ce PID.");
         return shutdownError;
     }
 
@@ -270,7 +270,7 @@ public sealed class HardwareClient : IAsyncDisposable
             catch (OperationCanceledException) when (deadline.IsCancellationRequested)
             {
                 return LocalizedText.Choose($"Shutdown timed out ({limit.TotalSeconds:g} s).",
-                    $"Delai d'arret depasse ({limit.TotalSeconds:g} s).");
+                    $"Délai d'arrêt dépassé ({limit.TotalSeconds:g} s).");
             }
             catch (Exception exception)
             {
@@ -281,14 +281,14 @@ public sealed class HardwareClient : IAsyncDisposable
         catch (TimeoutException)
         {
             return LocalizedText.Choose($"Shutdown timed out ({limit.TotalSeconds:g} s).",
-                $"Delai d'arret depasse ({limit.TotalSeconds:g} s).");
+                $"Délai d'arrêt dépassé ({limit.TotalSeconds:g} s).");
         }
     }
 
     private static HardwareResponse DetectionRequired() =>
         new(Error: LocalizedText.Choose(
             "A successful detection is required before making adjustments. Detect displays again.",
-            "Une detection reussie est requise avant tout reglage. Relancez la detection des ecrans."));
+            "Une détection réussie est requise avant tout réglage. Relancez la détection des écrans."));
 
     public ValueTask DisposeAsync()
     {
@@ -324,6 +324,6 @@ public sealed class HardwareClient : IAsyncDisposable
         if (error is not null)
             throw new InvalidOperationException(LocalizedText.Choose(
                 $"Incomplete shutdown: {error} Check that Lumintra workers have stopped in Task Manager before relaunching the application; if that is not possible, restart Windows.",
-                $"Fermeture incomplete : {error} Verifiez l'arret des workers Lumintra dans le Gestionnaire des taches avant de relancer l'application; si impossible, redemarrez Windows."));
+                $"Fermeture incomplète : {error} Vérifiez l'arrêt des workers Lumintra dans le Gestionnaire des tâches avant de relancer l'application; si impossible, redémarrez Windows."));
     }
 }

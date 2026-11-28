@@ -27,6 +27,6 @@ public readonly record struct BrightnessRange(uint Minimum, uint Maximum)
     {
         if (!IsValid)
             throw new InvalidOperationException(LocalizedText.Choose(
-                "The brightness range is invalid.", "La plage de luminosite est invalide."));
+                "The brightness range is invalid.", "La plage de luminosité est invalide."));
     }
 }

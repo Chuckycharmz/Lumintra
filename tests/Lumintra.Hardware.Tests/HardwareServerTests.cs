@@ -11,7 +11,7 @@ public class HardwareServerTests
 {
     [Theory]
     [InlineData("en", "Invalid JSON request.")]
-    [InlineData("fr", "Requete JSON invalide.")]
+    [InlineData("fr", "Requête JSON invalide.")]
     public void MalformedFieldsUseValidatedLanguageBeforeRequestDeserialization(string language, string expected)
     {
         using var culture = new UiCultureScope(language == "en" ? "fr" : "en");

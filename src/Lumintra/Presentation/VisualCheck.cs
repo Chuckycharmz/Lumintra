@@ -23,11 +23,11 @@ internal static class VisualCheck
         var model = new PanelViewModel();
         model.Replace([
             new MonitorSnapshot("test-1", "DELL U2723QE", "DisplayPort · DDC/CI", 72, null, 0, 100),
-            new MonitorSnapshot("test-2", language == "en" ? "Built-in display" : "Ecran integre", "WMI", 46, null, 0, 100),
-            new MonitorSnapshot("test-3", "Moniteur au nom exceptionnellement long pour verifier la mise en page", "HDMI", null,
-                LocalizedText.Choose("Brightness unavailable. Enable DDC/CI in the display menu and run detection again.", "Luminosite indisponible. Activez DDC/CI dans le menu de l'ecran, puis relancez la detection."))
+            new MonitorSnapshot("test-2", language == "en" ? "Built-in display" : "Écran intégré", "WMI", 46, null, 0, 100),
+            new MonitorSnapshot("test-3", "Moniteur au nom exceptionnellement long pour vérifier la mise en page", "HDMI", null,
+                LocalizedText.Choose("Brightness unavailable. Enable DDC/CI in the display menu and run detection again.", "Luminosité indisponible. Activez DDC/CI dans le menu de l'écran, puis relancez la détection."))
         ], hardware);
-        model.Status = "Detection terminee : 3 ecrans, 2 reglables.";
+        model.Status = "Détection terminée : 3 écrans, 2 réglables.";
         foreach (var light in new[] { false, true })
         {
             Theme.Apply(light);

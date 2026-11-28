@@ -11,7 +11,7 @@ internal readonly record struct BrightnessReading(uint Minimum, uint Current, ui
         if (!Range.IsValid || Current < Minimum || Current > Maximum)
             throw new InvalidOperationException(LocalizedText.Choose(
                 "The monitor reported an invalid brightness range or value.",
-                "Plage ou valeur de luminosite invalide rapportee par le moniteur."));
+                "Plage ou valeur de luminosité invalide rapportée par le moniteur."));
         return this;
     }
 }

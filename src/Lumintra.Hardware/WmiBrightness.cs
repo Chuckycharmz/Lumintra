@@ -36,7 +36,7 @@ internal sealed class WmiSource : IWmiSource
                 ? new(instance, new WmiBrightnessControl(instance, item.Path.Path, matches[0].Path))
                 : new(instance, null, LocalizedText.Choose(
                     "No unique WMI method exactly matches the brightness instance.",
-                    "Aucune methode WMI unique correspondant exactement a l'instance de luminosite.")));
+                    "Aucune methode WMI unique correspondant exactement à l'instance de luminosité.")));
         });
         Query("WmiMonitorID", warnings, item =>
         {
@@ -104,7 +104,7 @@ internal sealed class WmiBrightnessControl(string instanceName, string brightnes
         if (item["Level"] is not byte[] supported || supported.Length == 0
             || supported.Any(level => level > 100) || item["CurrentBrightness"] is not byte current)
             throw new InvalidOperationException(LocalizedText.Choose(
-                "Invalid or missing WMI brightness levels.", "Niveaux WMI de luminosite invalides ou absents."));
+                "Invalid or missing WMI brightness levels.", "Niveaux WMI de luminosité invalides ou absents."));
 
         var reading = new BrightnessReading(supported.Min(), current, supported.Max()).Validate();
         levels = supported;
@@ -115,7 +115,7 @@ internal sealed class WmiBrightnessControl(string instanceName, string brightnes
     {
         if (levels.Length == 0)
             throw new InvalidOperationException(LocalizedText.Choose(
-                "A valid WMI reading is required before writing.", "Une lecture WMI valide est requise avant l'ecriture."));
+                "A valid WMI reading is required before writing.", "Une lecture WMI valide est requise avant l'écriture."));
         using var methods = new ManagementObject(methodsPath);
         methods.Get();
         ValidateInstance(methods);
@@ -126,7 +126,7 @@ internal sealed class WmiBrightnessControl(string instanceName, string brightnes
         if (result?["ReturnValue"] is not uint status || status != 0)
             throw new InvalidOperationException(LocalizedText.Choose(
                 $"WmiSetBrightness failed: {result?["ReturnValue"] ?? "no status"}.",
-                $"WmiSetBrightness a echoue : {result?["ReturnValue"] ?? "aucun statut"}."));
+                $"WmiSetBrightness a échoué : {result?["ReturnValue"] ?? "aucun statut"}."));
     }
 
     private void ValidateInstance(ManagementObject item)
@@ -135,6 +135,6 @@ internal sealed class WmiBrightnessControl(string instanceName, string brightnes
             || !actual.Equals(instanceName, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException(LocalizedText.Choose(
                 "The WMI instance is no longer active or its identity has changed. Run detect again.",
-                "L'instance WMI n'est plus active ou son identite a change. Relancer detect."));
+                "L'instance WMI n'est plus active ou son identité a changé. Relancer detect."));
     }
 }

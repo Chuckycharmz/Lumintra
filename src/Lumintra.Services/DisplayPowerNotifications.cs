@@ -21,7 +21,7 @@ public sealed class DisplayPowerNotifications : IDisposable
             var error = new Win32Exception(Marshal.GetLastPInvokeError()).Message;
             Warning = LocalizedText.Choose(
                 $"Display wake notifications unavailable: {error}. Unavailable displays will still be checked periodically.",
-                $"Notifications de reveil des ecrans indisponibles : {error}. Les ecrans indisponibles seront tout de meme verifies periodiquement.");
+                $"Notifications de réveil des écrans indisponibles : {error}. Les écrans indisponibles seront tout de même vérifiés périodiquement.");
         }
     }
 

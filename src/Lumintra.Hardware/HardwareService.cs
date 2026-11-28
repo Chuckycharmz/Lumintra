@@ -10,7 +10,7 @@ internal sealed class HardwareService(IMonitorApi api, IDisplaySource displaySou
     private readonly Action<int> waitBeforeAcquisition = acquisitionDelay ?? Thread.Sleep;
     private static string DdcHelp => LocalizedText.Choose(
         "Enable DDC/CI in the monitor menu; try a direct HDMI/DisplayPort cable without a dock, adapter or KVM; check the graphics driver. Some displays or modes block brightness control.",
-        "Activer DDC/CI dans le menu du moniteur; essayer un cable HDMI/DisplayPort direct sans dock, adaptateur ou KVM; verifier le pilote graphique. Certains ecrans ou modes bloquent la luminosite.");
+        "Activer DDC/CI dans le menu du moniteur; essayer un câble HDMI/DisplayPort direct sans dock, adaptateur ou KVM; vérifier le pilote graphique. Certains écrans ou modes bloquent la luminosité.");
     private readonly List<PhysicalMonitorSet> physicalSets = [];
     private readonly Dictionary<string, MonitorEntry> entries = new(StringComparer.OrdinalIgnoreCase);
     private bool disposed;
@@ -40,7 +40,7 @@ internal sealed class HardwareService(IMonitorApi api, IDisplaySource displaySou
                     DisplayIdentity.MatchesWmi(target.DeviceInstance, endpoint.InstanceName)) == 1 ? endpoint
                     : endpoint with { Control = null, UnavailableReason = LocalizedText.Choose(
                         "The WMI instance does not match a unique Windows target.",
-                        "L'instance WMI ne correspond pas a une cible Windows unique.") }).ToArray(),
+                        "L'instance WMI ne correspond pas à une cible Windows unique.") }).ToArray(),
                 Names = wmi.Names.Where(name => targets.Count(target =>
                     DisplayIdentity.MatchesWmi(target.DeviceInstance, name.InstanceName)) == 1).ToArray()
             };
@@ -152,7 +152,7 @@ internal sealed class HardwareService(IMonitorApi api, IDisplaySource displaySou
                     errors.Add(display.Targets.Count > 1 || physical?.Monitors.Count > 1
                         ? LocalizedText.Choose(
                             "Cloned displays or multiple physical handles: individual DDC mapping cannot be verified. Try Windows Extend mode.",
-                            "Ecrans clones ou plusieurs handles physiques : correspondance DDC individuelle non prouvable. Essayer le mode Etendre de Windows.")
+                            "Écrans clonés ou plusieurs handles physiques : correspondance DDC individuelle non prouvable. Essayer le mode Étendre de Windows.")
                         : LocalizedText.Choose($"No usable DDC handle. {physicalError}", $"Aucun handle DDC utilisable. {physicalError}"));
                 }
 
@@ -178,7 +178,7 @@ internal sealed class HardwareService(IMonitorApi api, IDisplaySource displaySou
                         errors.Add(matches.Length == 1 ? matches[0].UnavailableReason ?? LocalizedText.Choose(
                             "WMI control unavailable.", "WMI non controlable.")
                             : LocalizedText.Choose("No unique active WMI instance exactly matches this display.",
-                                "Aucune instance WMI active et unique correspondant exactement a cet ecran."));
+                                "Aucune instance WMI active et unique correspondant exactement à cet écran."));
                     }
                 }
             }
@@ -203,18 +203,18 @@ internal sealed class HardwareService(IMonitorApi api, IDisplaySource displaySou
             || current.Count(display => display.Handle == expected.Handle) != 1)
             throw new InvalidOperationException(LocalizedText.Choose(
                 "The monitor topology or identity has changed. Run detect again.",
-                "La topologie ou l'identite du moniteur a change. Relancer detect."));
+                "La topologie ou l'identité du moniteur a changé. Relancer detect."));
     }
 
     public HardwareResponse Set(string monitorId, int percent)
     {
         ObjectDisposedException.ThrowIf(disposed, this);
         if (percent is < 0 or > 100)
-            return new(Error: LocalizedText.Choose("Percent must be between 0 and 100.", "Percent doit etre entre 0 et 100."));
+            return new(Error: LocalizedText.Choose("Percent must be between 0 and 100.", "Percent doit être entre 0 et 100."));
         if (!entries.TryGetValue(monitorId, out var entry))
             return new(Error: LocalizedText.Choose(
                 "Unknown monitor. Run detect before set, and reuse the returned Id.",
-                "Moniteur inconnu. Executer detect avant set, et reutiliser l'Id retourne."));
+                "Moniteur inconnu. Exécuter detect avant set, et réutiliser l'Id retourné."));
         if (entry.Control is null)
             return new(Error: entry.Snapshot.UnavailableReason);
 
@@ -231,7 +231,7 @@ internal sealed class HardwareService(IMonitorApi api, IDisplaySource displaySou
                     .Count(target => DisplayIdentity.MatchesWmi(target.DeviceInstance, instance)) != 1))
                 throw new InvalidOperationException(LocalizedText.Choose(
                     "The monitor topology or identity has changed. Run detect again.",
-                    "La topologie ou l'identite du moniteur a change. Relancer detect."));
+                    "La topologie ou l'identité du moniteur a changé. Relancer detect."));
 
             var before = entry.Control.Read().Validate();
             entry.Control.Write(before.Range.FromPercent(percent));
@@ -245,17 +245,17 @@ internal sealed class HardwareService(IMonitorApi api, IDisplaySource displaySou
             return new(Brightness: actual, Warning: actual == percent ? null
                 : LocalizedText.Choose(
                     $"The monitor reports {actual}% after a request for {percent}%. A discrete level, limit or delayed update may apply.",
-                    $"Le moniteur rapporte {actual}% apres une demande de {percent}%. Niveau discret, limite ou application differee possible."));
+                    $"Le moniteur rapporte {actual}% après une demande de {percent}%. Niveau discret, limite ou application différée possible."));
         }
         catch (Exception exception) when (exception is not OutOfMemoryException)
         {
             var error = written
                 ? LocalizedText.Choose(
                     $"Write sent, but readback failed: {exception.Message} Applied brightness is unknown. Run detect again.",
-                    $"Ecriture envoyee, mais lecture de retour impossible : {exception.Message} Luminosite appliquee inconnue. Relancer detect.")
+                    $"Écriture envoyée, mais lecture de retour impossible : {exception.Message} Luminosité appliquée inconnue. Relancer detect.")
                 : LocalizedText.Choose(
                     $"Adjustment failed: {exception.Message} {DdcHelp} Run detect again.",
-                    $"Reglage impossible : {exception.Message} {DdcHelp} Relancer detect.");
+                    $"Réglage impossible : {exception.Message} {DdcHelp} Relancer detect.");
             entries[monitorId] = entry with { Control = null,
                 Snapshot = entry.Snapshot with { Brightness = null, UnavailableReason = error } };
             return new(Error: error);

@@ -9,7 +9,7 @@ public sealed class SettingsStoreTests : IDisposable
 
     [Theory]
     [InlineData("en", "Unable to read settings; using defaults. Invalid settings.")]
-    [InlineData("fr", "Impossible de lire les parametres; valeurs par defaut utilisees. Parametres invalides.")]
+    [InlineData("fr", "Impossible de lire les paramètres; valeurs par défaut utilisées. Paramètres invalides.")]
     public void InvalidSettingsWarningUsesCurrentCulture(string language, string expected)
     {
         using var culture = new UiCultureScope(language);
@@ -57,11 +57,42 @@ public sealed class SettingsStoreTests : IDisposable
     [InlineData("{\"Theme\":\"Light\",\"StartupInitialized\":true,\"Language\":\"de\"}")]
     public void MissingOrUnsupportedLanguageDefaultsToEnglishWithoutLosingPreferences(string contents)
     {
+        using var culture = new UiCultureScope("de-DE");
         Directory.CreateDirectory(directory);
         var store = new SettingsStore(directory);
         File.WriteAllText(store.FilePath, contents);
         var settings = store.Load();
         Assert.Equal("en", settings.Language);
+        Assert.Equal("Light", settings.Theme);
+        Assert.True(settings.StartupInitialized);
+    }
+
+    [Theory]
+    [InlineData("fr-CA", "fr")]
+    [InlineData("en-US", "en")]
+    [InlineData("es-ES", "en")]
+    public void NewSettingsUseWindowsLanguage(string culture, string expected)
+    {
+        using var scope = new UiCultureScope(culture);
+        var store = new SettingsStore(directory);
+        Assert.Equal(expected, store.Load().Language);
+        Assert.Equal(expected, new AppSettings().Language);
+    }
+
+    [Theory]
+    [InlineData("en-US", "{\"Theme\":\"Light\",\"StartupInitialized\":true,\"Language\":\"fr\"}", "fr")]
+    [InlineData("fr-CA", "{\"Theme\":\"Light\",\"StartupInitialized\":true,\"Language\":\"en\"}", "en")]
+    [InlineData("fr-CA", "{\"Theme\":\"Light\",\"StartupInitialized\":true}", "fr")]
+    [InlineData("fr-CA", "{\"Theme\":\"Light\",\"StartupInitialized\":true,\"Unknown\":42}", "fr")]
+    public void LegacySettingsKeepLanguage(string culture, string contents, string expected)
+    {
+        using var scope = new UiCultureScope(culture);
+        Directory.CreateDirectory(directory);
+        var store = new SettingsStore(directory);
+        File.WriteAllText(store.FilePath, contents);
+        var settings = store.Load();
+        Assert.Null(store.Warning);
+        Assert.Equal(expected, settings.Language);
         Assert.Equal("Light", settings.Theme);
         Assert.True(settings.StartupInitialized);
     }

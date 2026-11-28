@@ -144,7 +144,7 @@ internal sealed class WindowsDisplaySource : IDisplaySource
         }
         throw new InvalidOperationException(LocalizedText.Choose(
             "The Windows topology is changing during detection. Run detect again.",
-            "La topologie Windows change pendant la detection. Relancer detect."));
+            "La topologie Windows change pendant la détection. Relancer detect."));
     }
 
     private static string Connection(uint technology) => technology switch

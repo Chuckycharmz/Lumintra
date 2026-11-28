@@ -24,7 +24,7 @@ public sealed class HardwareClientTests
 
     [Theory]
     [InlineData("en", "A successful detection is required before making adjustments. Detect displays again.")]
-    [InlineData("fr", "Une detection reussie est requise avant tout reglage. Relancez la detection des ecrans.")]
+    [InlineData("fr", "Une détection réussie est requise avant tout réglage. Relancez la détection des écrans.")]
     public async Task DetectionRequiredUsesCallerCulture(string language, string expected)
     {
         using var culture = new UiCultureScope(language);
@@ -89,8 +89,8 @@ public sealed class HardwareClientTests
     [Theory]
     [InlineData("hang-detect", "en", "Timeout for")]
     [InlineData("hang-set", "en", "Timeout for")]
-    [InlineData("hang-detect", "fr", "Delai depasse")]
-    [InlineData("hang-set", "fr", "Delai depasse")]
+    [InlineData("hang-detect", "fr", "Délai dépassé")]
+    [InlineData("hang-set", "fr", "Délai dépassé")]
     public async Task TimeoutKillsWorkerAndOnlyDetectCanRecreateIt(string mode, string language, string expected)
     {
         using var culture = new UiCultureScope(language);
@@ -244,7 +244,7 @@ public sealed class HardwareClientTests
         await using var blocked = new WorkerFixture { Mode = "hang-set" };
         Assert.Null((await healthy.Client.DetectAsync()).Error);
         Assert.Null((await blocked.Client.DetectAsync()).Error);
-        Assert.Contains("Delai depasse", (await blocked.Client.SetAsync("panel", 1)).Error);
+        Assert.Contains("Délai dépassé", (await blocked.Client.SetAsync("panel", 1)).Error);
         Assert.True(Assert.Single(blocked.Processes).HasExited);
         Assert.False(Assert.Single(healthy.Processes).HasExited);
         Assert.Equal(2, (await healthy.Client.SetAsync("panel", 2)).Brightness);
@@ -306,17 +306,17 @@ public sealed class HardwareClientTests
         {
             Assert.Null((await fixture.Client.DetectAsync()).Error);
             var response = await fixture.Client.SetAsync("panel", 50).WaitAsync(TimeSpan.FromSeconds(5));
-            Assert.Contains("Delai depasse", response.Error);
-            Assert.Contains("non confirme", response.Error);
+            Assert.Contains("Délai dépassé", response.Error);
+            Assert.Contains("non confirmé", response.Error);
             Assert.Contains($"PID {Assert.Single(fixture.Processes).Id}", response.Error);
-            Assert.Contains("Gestionnaire des taches", response.Error);
-            Assert.DoesNotContain("Worker arrete;", response.Error);
+            Assert.Contains("Gestionnaire des tâches", response.Error);
+            Assert.DoesNotContain("Worker arrêté;", response.Error);
             if (killFails)
                 Assert.Contains("simulated kill denied", response.Error);
             for (var attempt = 0; attempt < 3; attempt++)
             {
-                Assert.Contains("non confirme", (await fixture.Client.DetectAsync()).Error);
-                Assert.Contains("non confirme", (await fixture.Client.SetAsync("panel", 51)).Error);
+                Assert.Contains("non confirmé", (await fixture.Client.DetectAsync()).Error);
+                Assert.Contains("non confirmé", (await fixture.Client.SetAsync("panel", 51)).Error);
             }
             Assert.Single(fixture.Starts);
             Assert.Equal(1, kills);
@@ -326,7 +326,7 @@ public sealed class HardwareClientTests
             var disposal = fixture.Client.DisposeAsync().AsTask();
             Assert.Same(disposal, fixture.Client.DisposeAsync().AsTask());
             var error = await Assert.ThrowsAsync<InvalidOperationException>(() => disposal.WaitAsync(TimeSpan.FromSeconds(5)));
-            Assert.Contains("non confirme", error.Message);
+            Assert.Contains("non confirmé", error.Message);
         }
         finally
         {
@@ -353,8 +353,8 @@ public sealed class HardwareClientTests
             var queued = inFlight ? fixture.Client.SetAsync("panel", 2) : null;
             var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
                 fixture.Client.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5)));
-            Assert.Contains("non confirme", error.Message);
-            Assert.Contains("Gestionnaire des taches", error.Message);
+            Assert.Contains("non confirmé", error.Message);
+            Assert.Contains("Gestionnaire des tâches", error.Message);
             if (inFlight)
             {
                 await Assert.ThrowsAsync<ObjectDisposedException>(() => active!);
@@ -386,7 +386,7 @@ public sealed class HardwareClientTests
             Assert.Null((await fixture.Client.DetectAsync()).Error);
             var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
                 fixture.Client.DisposeAsync().AsTask().WaitAsync(TimeSpan.FromSeconds(5)));
-            Assert.Contains("non confirme", error.Message);
+            Assert.Contains("non confirmé", error.Message);
             Assert.False(Assert.Single(fixture.Processes).HasExited);
             Assert.False(killFinished.Task.IsCompleted);
         }
@@ -415,8 +415,8 @@ public sealed class HardwareClientTests
             await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
             var disposal = fixture.Client.DisposeAsync().AsTask();
             var error = await Assert.ThrowsAsync<InvalidOperationException>(() => disposal.WaitAsync(TimeSpan.FromSeconds(5)));
-            Assert.Contains("Fermeture incomplete", error.Message);
-            Assert.Contains("Gestionnaire des taches", error.Message);
+            Assert.Contains("Fermeture incomplète", error.Message);
+            Assert.Contains("Gestionnaire des tâches", error.Message);
             Assert.Same(disposal, fixture.Client.DisposeAsync().AsTask());
             await Assert.ThrowsAsync<ObjectDisposedException>(() => fixture.Client.DetectAsync());
         }

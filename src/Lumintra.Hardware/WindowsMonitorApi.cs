@@ -45,7 +45,7 @@ internal sealed class WindowsMonitorApi : IMonitorApi
         {
             reading = default;
             error = LocalizedText.Choose("VCP 0x10 does not report valid continuous brightness.",
-                "VCP 0x10 ne rapporte pas une luminosite continue valide.");
+                "VCP 0x10 ne rapporte pas une luminosité continue valide.");
             return false;
         }
         reading = new(minimum, current, maximum);

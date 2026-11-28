@@ -23,7 +23,7 @@ public sealed class PanelViewModel : Observable
     public bool Busy { get => _busy; set { _busy = value; Changed(); Changed(nameof(CanDetect)); } }
     public bool CanDetect => !Busy;
     public bool ShowStatus => Monitors.Count == 0;
-    public string Count => Monitors.Count switch { 0 => "Aucun ecran", 1 => "1 ecran connecte", var count => $"{count} ecrans connectes" };
+    public string Count => UiText.DisplayCount(Monitors.Count);
 
     public void Replace(IEnumerable<MonitorSnapshot> monitors, HardwareClient client)
         => Replace(monitors, (id, percent) => client.SetAsync(id, percent));
@@ -134,9 +134,10 @@ public sealed class MonitorViewModel : Observable
         catch (Exception exception)
         {
             if (_retired) return;
+            AppLog.Write("Brightness adjustment", exception);
             _canControl = false;
             _hasReading = false;
-            _status = $"{UiText.Unavailable}: {exception.Message}. " + (_requestRecovery is null ? UiText.Retry : UiText.RecoveryScheduled);
+            _status = UiText.AdjustFailed + " " + (_requestRecovery is null ? UiText.Retry : UiText.RecoveryScheduled);
             _hasIssue = true;
             Changed(nameof(HasIssue));
             Changed(nameof(Status));

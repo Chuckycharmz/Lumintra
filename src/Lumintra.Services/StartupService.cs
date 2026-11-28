@@ -11,10 +11,10 @@ public sealed class StartupService
 {
     internal static string WindowsVetoWarning => LocalizedText.Choose(
         "Windows has disabled Lumintra startup. Open Windows Settings > Apps > Startup manually and enable Lumintra.",
-        "Windows a desactive le demarrage de Lumintra. Ouvrez manuellement Parametres Windows > Applications > Demarrage et activez Lumintra.");
+        "Windows a désactivé le démarrage de Lumintra. Ouvrez manuellement Paramètres Windows > Applications > Démarrage et activez Lumintra.");
     internal static string UnknownApprovalWarning => LocalizedText.Choose(
         "The Windows approval state is unknown. Check Windows Settings > Apps > Startup manually before trying again.",
-        "L'etat d'autorisation Windows est inconnu. Verifiez manuellement Parametres Windows > Applications > Demarrage avant de reessayer.");
+        "L'état d'autorisation Windows est inconnu. Vérifiez manuellement Paramètres Windows > Applications > Démarrage avant de réessayer.");
     private readonly IStartupRegistry registry;
     private readonly Func<string?> processPath;
 
@@ -41,12 +41,12 @@ public sealed class StartupService
                 ? new(true, null)
                 : new(false, LocalizedText.Choose(
                     "The Lumintra startup entry does not match this executable. Re-enable startup in Lumintra to update it.",
-                    "L'entree de demarrage Lumintra ne correspond pas a cet executable. Reactivez le demarrage dans Lumintra pour la mettre a jour."));
+                    "L'entrée de démarrage Lumintra ne correspond pas à cet exécutable. Réactivez le démarrage dans Lumintra pour la mettre à jour."));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or SecurityException or InvalidOperationException)
         {
             return new(false, LocalizedText.Choose(
-                $"Unable to check startup: {exception.Message}", $"Impossible de verifier le demarrage : {exception.Message}"));
+                $"Unable to check startup: {exception.Message}", $"Impossible de vérifier le démarrage : {exception.Message}"));
         }
     }
 
@@ -62,6 +62,17 @@ public sealed class StartupService
         if (warning is not null)
             throw new InvalidOperationException(warning);
         registry.WriteRun(command);
+    }
+
+    public bool UpdatePathIfMoved()
+    {
+        if (registry.ReadRun() is not string current)
+            return false;
+        var command = StartupCommand();
+        if (string.Equals(current, command, StringComparison.OrdinalIgnoreCase) || ReadApprovalWarning() is not null)
+            return false;
+        registry.WriteRun(command);
+        return true;
     }
 
     private string StartupCommand() => $"\"{AppHostPath.Validate(processPath())}\" --startup";
@@ -138,7 +149,7 @@ internal static class AppHostPath
             string.Equals(Path.GetFileName(path), "dotnet.exe", StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException(LocalizedText.Choose(
                 "Launch Lumintra using its apphost .exe executable, not the dotnet host.",
-                "Lancez Lumintra avec son executable apphost .exe, pas avec l'hote dotnet."));
+                "Lancez Lumintra avec son exécutable apphost .exe, pas avec l'hôte dotnet."));
         return path;
     }
 }

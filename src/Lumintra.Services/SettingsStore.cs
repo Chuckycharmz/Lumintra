@@ -12,7 +12,7 @@ public static class AppIdentity
 public record AppSettings
 {
     public string Theme { get; init; } = "Dark";
-    public string Language { get; init; } = "en";
+    public string Language { get; init; } = LocalizedText.DefaultLanguage;
     public bool StartupInitialized { get; init; }
 }
 
@@ -32,8 +32,8 @@ public sealed class SettingsStore(string? directory = null)
             using var stream = File.OpenRead(FilePath);
             var settings = JsonSerializer.Deserialize<AppSettings>(stream);
             if (settings is null || string.IsNullOrWhiteSpace(settings.Theme))
-                throw new JsonException(LocalizedText.Choose("Invalid settings.", "Parametres invalides."));
-            return settings with { Language = settings.Language == "fr" ? "fr" : "en" };
+                throw new JsonException(LocalizedText.Choose("Invalid settings.", "Paramètres invalides."));
+            return settings with { Language = LocalizedText.Supported(settings.Language) ?? LocalizedText.DefaultLanguage };
         }
         catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
         {
@@ -43,7 +43,7 @@ public sealed class SettingsStore(string? directory = null)
         {
             Warning = LocalizedText.Choose(
                 $"Unable to read settings; using defaults. {exception.Message}",
-                $"Impossible de lire les parametres; valeurs par defaut utilisees. {exception.Message}");
+                $"Impossible de lire les paramètres; valeurs par défaut utilisées. {exception.Message}");
             return new();
         }
     }
@@ -62,7 +62,7 @@ public sealed class SettingsStore(string? directory = null)
                 JsonSerializer.Serialize(stream, new AppSettings
                 {
                     Theme = settings.Theme,
-                    Language = settings.Language == "fr" ? "fr" : "en",
+                    Language = LocalizedText.Supported(settings.Language) ?? LocalizedText.DefaultLanguage,
                     StartupInitialized = settings.StartupInitialized
                 });
                 stream.Flush(flushToDisk: true);

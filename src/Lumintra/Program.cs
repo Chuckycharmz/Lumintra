@@ -47,6 +47,8 @@ public static class Program
         Theme.Apply(false);
         application.Resources.MergedDictionaries.Add(new ResourceDictionary
             { Source = new Uri("/Lumintra;component/Presentation/Controls.xaml", UriKind.Relative) });
+        if (arguments.Length == 2 && arguments[0] is "--visual-check" or "--smoke-test" or "--restart-check")
+            AppLog.DirectoryPath = Path.Combine(Path.GetFullPath(arguments[1]), "logs");
         if (arguments.Length == 2 && arguments[0] == "--visual-check")
         {
             application.Startup += async (_, _) =>
@@ -87,7 +89,8 @@ public static class Program
                     application.Shutdown(1);
                     return;
                 }
-                MessageBox.Show(exception.Message, AppIdentity.DisplayName, MessageBoxButton.OK, MessageBoxImage.Error);
+                AppLog.Write("Startup", exception);
+                MessageBox.Show(UiText.LaunchFailed, AppIdentity.DisplayName, MessageBoxButton.OK, MessageBoxImage.Error);
                 application.Shutdown(1);
             }
         };

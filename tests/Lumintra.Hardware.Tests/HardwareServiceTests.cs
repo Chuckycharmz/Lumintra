@@ -12,7 +12,7 @@ public class HardwareServiceTests
 
     [Theory]
     [InlineData("en", "WMI unavailable: provider missing", "Enable DDC/CI", "invalid brightness", "No unique active WMI")]
-    [InlineData("fr", "WMI indisponible : provider missing", "Activer DDC/CI", "luminosite invalide", "Aucune instance WMI")]
+    [InlineData("fr", "WMI indisponible : provider missing", "Activer DDC/CI", "luminosité invalide", "Aucune instance WMI")]
     public void DetectionDiagnosticsUseCurrentCulture(string language, string warning, string help, string range, string wmi)
     {
         using var culture = new UiCultureScope(language);
@@ -33,7 +33,7 @@ public class HardwareServiceTests
 
     [Theory]
     [InlineData("en", "Percent must be between 0 and 100.", "Unknown monitor.", "The monitor reports 20%", "Applied brightness is unknown.")]
-    [InlineData("fr", "Percent doit etre entre 0 et 100.", "Moniteur inconnu.", "Le moniteur rapporte 20%", "Luminosite appliquee inconnue.")]
+    [InlineData("fr", "Percent doit être entre 0 et 100.", "Moniteur inconnu.", "Le moniteur rapporte 20%", "Luminosité appliquée inconnue.")]
     public void SetDiagnosticsUseCurrentCulture(string language, string percent, string unknown, string warning, string readback)
     {
         using var culture = new UiCultureScope(language);
@@ -50,7 +50,7 @@ public class HardwareServiceTests
 
     [Theory]
     [InlineData("en", "Invalid physical monitor handle.", "A valid WMI reading is required before writing.")]
-    [InlineData("fr", "Handle de moniteur physique invalide.", "Une lecture WMI valide est requise avant l'ecriture.")]
+    [InlineData("fr", "Handle de moniteur physique invalide.", "Une lecture WMI valide est requise avant l'écriture.")]
     public void NativeGuardsUseCurrentCultureWithoutCallingWindows(string language, string handle, string wmi)
     {
         using var culture = new UiCultureScope(language);
@@ -180,7 +180,7 @@ public class HardwareServiceTests
         fixture.Api.FailReadback = true;
         var result = fixture.Service.Set(PanelId, 60);
         Assert.Null(result.Brightness);
-        Assert.Contains("Luminosite appliquee inconnue", result.Error!);
+        Assert.Contains("Luminosité appliquée inconnue", result.Error!);
         Assert.NotNull(fixture.Service.Set(PanelId, 70).Error);
         Assert.Single(fixture.Api.Writes);
     }
@@ -493,7 +493,7 @@ public class HardwareServiceTests
 
     [Theory]
     [InlineData("en", "The monitor topology or identity has changed.")]
-    [InlineData("fr", "La topologie ou l'identite du moniteur a change.")]
+    [InlineData("fr", "La topologie ou l'identité du moniteur a changé.")]
     public void ChangedIdentityDuringPauseStopsBeforeReacquisitionOrWmiFallback(string language, string error)
     {
         using var culture = new UiCultureScope(language);
@@ -715,7 +715,7 @@ public class HardwareServiceTests
         var monitors = fixture.Service.Detect().Monitors!;
         Assert.Equal(2, monitors.Count);
         Assert.All(monitors, monitor => Assert.False(monitor.CanControl));
-        Assert.All(monitors, monitor => Assert.Contains("clones", monitor.UnavailableReason!));
+        Assert.All(monitors, monitor => Assert.Contains("clonés", monitor.UnavailableReason!));
         Assert.Empty(fixture.Api.Reads);
         Assert.NotNull(fixture.Service.Set(PanelId, 50).Error);
         Assert.Empty(fixture.Api.Writes);
@@ -871,7 +871,7 @@ public class HardwareServiceTests
         using var fixture = new Fixture();
         fixture.Service.Detect();
         fixture.Displays.Items[0] = new(1, "DISPLAY1", [Target(OtherId)]);
-        Assert.Contains("identite", fixture.Service.Set(PanelId, 60).Error!);
+        Assert.Contains("identité", fixture.Service.Set(PanelId, 60).Error!);
         Assert.Empty(fixture.Api.Writes);
     }
 

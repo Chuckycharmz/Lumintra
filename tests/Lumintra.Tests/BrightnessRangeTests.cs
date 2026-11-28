@@ -40,8 +40,8 @@ public class BrightnessRangeTests
 
     [Theory]
     [InlineData("en", "The brightness range is invalid.")]
-    [InlineData("fr", "La plage de luminosite est invalide.")]
-    [InlineData("fr-CA", "La plage de luminosite est invalide.")]
+    [InlineData("fr", "La plage de luminosité est invalide.")]
+    [InlineData("fr-CA", "La plage de luminosité est invalide.")]
     [InlineData("de", "The brightness range is invalid.")]
     public void LocalizesInvalidRange(string language, string expected)
     {

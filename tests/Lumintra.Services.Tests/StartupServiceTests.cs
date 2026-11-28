@@ -10,7 +10,7 @@ public sealed class StartupServiceTests
 
     [Theory]
     [InlineData("en", "Windows has disabled Lumintra startup.", "The Windows approval state is unknown.")]
-    [InlineData("fr", "Windows a desactive le demarrage de Lumintra.", "L'etat d'autorisation Windows est inconnu.")]
+    [InlineData("fr", "Windows a désactivé le démarrage de Lumintra.", "L'état d'autorisation Windows est inconnu.")]
     public void ApprovalWarningsUseCurrentCultureWithoutMutations(string language, string veto, string unknown)
     {
         using var culture = new UiCultureScope(language);
@@ -28,7 +28,7 @@ public sealed class StartupServiceTests
 
     [Theory]
     [InlineData("en", "The Lumintra startup entry does not match", "Unable to check startup:", "Launch Lumintra using its apphost .exe")]
-    [InlineData("fr", "L'entree de demarrage Lumintra ne correspond pas", "Impossible de verifier le demarrage :", "Lancez Lumintra avec son executable apphost .exe")]
+    [InlineData("fr", "L'entrée de démarrage Lumintra ne correspond pas", "Impossible de vérifier le démarrage :", "Lancez Lumintra avec son exécutable apphost .exe")]
     public void StartupErrorsUseCurrentCultureWithoutMutations(string language, string stale, string denied, string apphost)
     {
         using var culture = new UiCultureScope(language);
@@ -128,6 +128,28 @@ public sealed class StartupServiceTests
         Assert.NotNull(service.Read().Warning);
         service.SetEnabled(true);
         Assert.True(service.Read().Enabled);
+    }
+
+    [Fact]
+    public void StartupPathUpdatedWhenMoved()
+    {
+        var registry = new FakeRegistry { Run = "\"C:\\Old Place\\Lumintra.exe\" --startup" };
+        var service = new StartupService(registry, () => Executable);
+        Assert.True(service.UpdatePathIfMoved());
+        Assert.Equal(Command, registry.Run);
+        Assert.Equal(new StartupState(true, null), service.Read());
+        Assert.False(service.UpdatePathIfMoved());
+        Assert.Equal(1, registry.Mutations);
+    }
+
+    [Fact]
+    public void StartupPathIsNotCreatedOrForcedWhenDisabledOrVetoed()
+    {
+        var missing = new FakeRegistry();
+        Assert.False(new StartupService(missing, () => Executable).UpdatePathIfMoved());
+        var vetoed = new FakeRegistry { Run = @"""C:\Old\Lumintra.exe"" --startup", RunApproval = ApprovalBytes(3) };
+        Assert.False(new StartupService(vetoed, () => Executable).UpdatePathIfMoved());
+        Assert.Equal(0, missing.Mutations + vetoed.Mutations);
     }
 
     [Fact]

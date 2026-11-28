@@ -100,7 +100,12 @@ internal sealed class ApplicationHost
                 _settings = _settings with { StartupInitialized = true };
                 SaveSettings();
             }
-            catch (Exception exception) { _settingsWarning = $"{UiText.Startup}: {exception.Message}"; }
+            catch (Exception exception) { _settingsWarning = StartupError(exception); }
+        }
+        else if (initializeStartup && _settings.StartupInitialized)
+        {
+            try { _startup.UpdatePathIfMoved(); }
+            catch (Exception exception) { _settingsWarning = StartupError(exception); }
         }
         RefreshOptions();
         if (!startup) ShowPanel();
@@ -305,8 +310,15 @@ internal sealed class ApplicationHost
             SaveSettings();
             _model.Status = UiText.StartupResult(enabled);
         }
-        catch (Exception exception) { _model.Status = exception.Message; Notify(exception.Message, true); }
+        catch (Exception exception) { _model.Status = StartupError(exception); Notify(_model.Status, true); }
         RefreshOptions();
+    }
+
+    private static string StartupError(Exception exception)
+    {
+        AppLog.Write("Start with Windows", exception);
+        // StartupService only throws InvalidOperationException with an already localized, actionable message.
+        return exception is InvalidOperationException ? exception.Message : UiText.StartupFailed;
     }
 
     private void SetTheme(bool light)
@@ -321,7 +333,13 @@ internal sealed class ApplicationHost
     private void SaveSettings()
     {
         try { _store.Save(_settings); _settingsWarning = null; }
-        catch (Exception exception) { _settingsWarning = UiText.SaveFailed(exception.Message); _model.Status = _settingsWarning; Notify(_settingsWarning, true); }
+        catch (Exception exception)
+        {
+            AppLog.Write("Saving settings", exception);
+            _settingsWarning = UiText.SaveFailed;
+            _model.Status = _settingsWarning;
+            Notify(_settingsWarning, true);
+        }
     }
 
     private void OnAvailabilityTick(object? sender, EventArgs args)
@@ -346,7 +364,8 @@ internal sealed class ApplicationHost
         try { await _recovery.RequestAsync(); }
         catch (Exception exception)
         {
-            if (!_closing) _model.Status = UiText.DetectionFailed(exception.Message);
+            AppLog.Write("Display recovery", exception);
+            if (!_closing) _model.Status = UiText.DetectionFailed;
         }
     }
 
@@ -387,7 +406,8 @@ internal sealed class ApplicationHost
             {
                 _recovery.Invalidate();
                 _model.Replace([], _hardware);
-                _model.Status = UiText.DetectionFailed(exception.Message);
+                AppLog.Write("Display detection", exception);
+                _model.Status = UiText.DetectionFailed;
                 if (!automatic && !recovery) Notify(_model.Status, true);
             }
         }
@@ -468,10 +488,14 @@ internal sealed class ApplicationHost
                     info.ArgumentList.Add("--smoke-test");
                     info.ArgumentList.Add(smokeContinuation);
                 }
-                using var next = Process.Start(info) ?? throw new InvalidOperationException(Lumintra.Core.LocalizedText.Choose("The new instance could not start.", "La nouvelle instance n'a pas demarre."));
+                using var next = Process.Start(info) ?? throw new InvalidOperationException(Lumintra.Core.LocalizedText.Choose("The new instance could not start.", "La nouvelle instance n'a pas démarré."));
             }
         }
-        catch (Exception exception) { MessageBox.Show(exception.Message, AppIdentity.DisplayName, MessageBoxButton.OK, MessageBoxImage.Warning); }
+        catch (Exception exception)
+        {
+            AppLog.Write(restart ? "Restart" : "Exit", exception);
+            MessageBox.Show(UiText.RestartFailed, AppIdentity.DisplayName, MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
         finally
         {
             _window.AllowClose = true;

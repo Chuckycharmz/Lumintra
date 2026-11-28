@@ -52,7 +52,7 @@ public sealed class SingleInstance : IDisposable
         if (ownerThreadId != Environment.CurrentManagedThreadId)
             throw new InvalidOperationException(LocalizedText.Choose(
                 "The mutex must be used and released on the UI thread that acquired it.",
-                "Le mutex doit etre utilise et libere sur le thread UI qui l'a acquis."));
+                "Le mutex doit être utilisé et libéré sur le thread UI qui l'a acquis."));
     }
 
     internal static string DefaultName()
