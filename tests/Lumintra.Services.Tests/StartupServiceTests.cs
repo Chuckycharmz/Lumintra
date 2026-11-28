@@ -134,7 +134,7 @@ public sealed class StartupServiceTests
     public void StartupPathUpdatedWhenMoved()
     {
         var registry = new FakeRegistry { Run = "\"C:\\Old Place\\Lumintra.exe\" --startup" };
-        var service = new StartupService(registry, () => Executable);
+        var service = new StartupService(registry, () => Executable, isSingleFile: () => true);
         Assert.True(service.UpdatePathIfMoved());
         Assert.Equal(Command, registry.Run);
         Assert.Equal(new StartupState(true, null), service.Read());
@@ -146,10 +146,24 @@ public sealed class StartupServiceTests
     public void StartupPathIsNotCreatedOrForcedWhenDisabledOrVetoed()
     {
         var missing = new FakeRegistry();
-        Assert.False(new StartupService(missing, () => Executable).UpdatePathIfMoved());
+        Assert.False(new StartupService(missing, () => Executable, isSingleFile: () => true).UpdatePathIfMoved());
         var vetoed = new FakeRegistry { Run = @"""C:\Old\Lumintra.exe"" --startup", RunApproval = ApprovalBytes(3) };
-        Assert.False(new StartupService(vetoed, () => Executable).UpdatePathIfMoved());
+        Assert.False(new StartupService(vetoed, () => Executable, isSingleFile: () => true).UpdatePathIfMoved());
         Assert.Equal(0, missing.Mutations + vetoed.Mutations);
+    }
+
+    [Fact]
+    public void StartupPathRepairSkippedWhenNotSingleFile()
+    {
+        const string original = "\"C:\\Users\\me\\Programs\\Lumintra.exe\" --startup";
+        var registry = new FakeRegistry { Run = original };
+        var service = new StartupService(registry, () => @"C:\repo\src\Lumintra\bin\Release\net10.0-windows\Lumintra.exe",
+            isSingleFile: () => false);
+        Assert.False(service.UpdatePathIfMoved());
+        Assert.Equal(original, registry.Run);
+        Assert.Equal(0, registry.Mutations);
+        Assert.False(service.Read().Enabled);
+        Assert.NotNull(service.Read().Warning);
     }
 
     [Fact]

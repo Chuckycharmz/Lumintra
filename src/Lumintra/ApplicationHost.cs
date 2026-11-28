@@ -406,7 +406,10 @@ internal sealed class ApplicationHost
         var delta = _wheelDelta;
         _wheelDelta = 0;
         if (_closing || delta == 0) return;
-        _tray.Text = _model.StepAll(delta) is { } percent ? UiText.TrayBrightness(percent) : UiText.TrayNoAdjustable;
+        var percent = _model.StepAll(delta);
+        // The tooltip is restored when the cursor leaves the icon; do not leave a stale value behind.
+        if (_trayWheel.IsHovering)
+            _tray.Text = percent is { } value ? UiText.TrayBrightness(value) : UiText.TrayNoAdjustable;
     }
 
     private void OnAvailabilityTick(object? sender, EventArgs args)

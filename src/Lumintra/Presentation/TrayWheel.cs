@@ -35,6 +35,8 @@ internal sealed class TrayWheel : IDisposable
 
     public event Action? Left;
 
+    public bool IsHovering => _hook != 0;
+
     internal static bool TryGetIdentity(Forms.NotifyIcon icon, out nint window, out uint id)
     {
         window = 0;

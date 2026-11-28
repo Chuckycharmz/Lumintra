@@ -17,13 +17,17 @@ public sealed class StartupService
         "L'état d'autorisation Windows est inconnu. Vérifiez manuellement Paramètres Windows > Applications > Démarrage avant de réessayer.");
     private readonly IStartupRegistry registry;
     private readonly Func<string?> processPath;
+    private readonly Func<bool> isSingleFile;
 
     public StartupService() : this(new StartupRegistry(), () => Environment.ProcessPath) { }
 
-    internal StartupService(IStartupRegistry registry, Func<string?> processPath)
+    internal StartupService(IStartupRegistry registry, Func<string?> processPath, Func<bool>? isSingleFile = null)
     {
         this.registry = registry;
         this.processPath = processPath;
+        // Bundled assemblies have no file location: only the published single-file Lumintra.exe repairs the entry,
+        // so launching a build output (bin\Debug, bin\Release) never moves the user's startup entry.
+        this.isSingleFile = isSingleFile ?? (() => string.IsNullOrEmpty(typeof(StartupService).Assembly.Location));
     }
 
     public StartupState Read()
@@ -66,7 +70,7 @@ public sealed class StartupService
 
     public bool UpdatePathIfMoved()
     {
-        if (registry.ReadRun() is not string current)
+        if (!isSingleFile() || registry.ReadRun() is not string current)
             return false;
         var command = StartupCommand();
         if (string.Equals(current, command, StringComparison.OrdinalIgnoreCase) || ReadApprovalWarning() is not null)

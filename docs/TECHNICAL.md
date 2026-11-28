@@ -110,8 +110,10 @@ temporaire puis remplacement).
 L'état du démarrage est lu dans `HKCU\...\Run` et `StartupApproved`, et non deviné à partir
 des préférences. Un veto du Gestionnaire des tâches est respecté : réactiver dans
 Paramètres Windows > Applications > Démarrage. Si l'entrée `Run` existe mais pointe vers
-un autre chemin (EXE déplacé), elle est réécrite au lancement suivant, sauf si Windows a
-désactivé le démarrage.
+un autre chemin (EXE déplacé), l'EXE publié en fichier unique la réécrit au lancement
+suivant, sauf si Windows a désactivé le démarrage. Une sortie de compilation
+(`bin\Debug`, `bin\Release`, détectée par `Assembly.Location` non vide) ne la modifie
+jamais et affiche seulement l'avertissement « ne correspond pas ».
 
 ## Personnalisation
 
