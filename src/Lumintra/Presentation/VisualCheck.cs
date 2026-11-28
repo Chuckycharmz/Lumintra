@@ -74,6 +74,8 @@ internal static class VisualCheck
             var menu = new GlassContextMenu { Placement = PlacementMode.Absolute, HorizontalOffset = 20, VerticalOffset = 20 };
             menu.Items.Add(ApplicationHost.Item(UiText.Open, "monitor", () => { }));
             menu.Items.Add(ApplicationHost.Item(UiText.Detect, "refresh-cw", () => { }));
+            var presets = ApplicationHost.PresetsMenu(new BrightnessPresets(), true, _ => { }, _ => { });
+            menu.Items.Add(presets);
             menu.Items.Add(new Separator());
             var startup = ApplicationHost.Item(UiText.Startup, "power", () => { });
             startup.IsCheckable = true;
@@ -105,6 +107,16 @@ internal static class VisualCheck
                 using var stream = File.Create(Path.Combine(directory, $"menu-{language}-{(light ? "light" : "dark")}-{dpi}.png"));
                 encoder.Save(stream);
             }
+            presets.IsSubmenuOpen = true;
+            menu.UpdateLayout();
+            if (presets.Template.FindName("PART_Popup", presets) is not Popup { IsOpen: true, Child: FrameworkElement submenu })
+                throw new InvalidOperationException("The presets submenu did not open.");
+            submenu.UpdateLayout();
+            if (presets.Items.OfType<MenuItem>().Count() != 4 || submenu.ActualWidth < 200 || submenu.ActualHeight < 100
+                || !Equals(presets.Items.OfType<MenuItem>().First().Header, language == "fr" ? "Jour — 100 %" : "Day — 100 %"))
+                throw new InvalidOperationException("The presets submenu content or layout is incorrect.");
+            Capture(submenu, directory, $"presets-{language}-{(light ? "light" : "dark")}");
+            presets.IsSubmenuOpen = false;
             menu.IsOpen = false;
             foreach (var nextLight in new[] { !light, light })
             {
@@ -131,7 +143,7 @@ internal static class VisualCheck
         await VerifyGlassAsync(directory, hardware, backdropResults);
         await hardware.DisposeAsync();
         UiText.Apply("en");
-        File.WriteAllText(Path.Combine(directory, "result.txt"), "PASS: 9 SVG loaded; EN/FR compact panel and menus in dark/light at 96/144/192 DPI; reused-menu theme changes, measured desktop translucency and opaque fallback verified; no panel actions or technical subtitles; slider coalescing, identities, readback, failure, automatic recovery without write replay and retirement verified; all-displays slider average, write-through and single-display hiding verified; no hardware calls or user settings changes.\n" + string.Join("\n", backdropResults));
+        File.WriteAllText(Path.Combine(directory, "result.txt"), "PASS: 9 SVG loaded; EN/FR compact panel and menus in dark/light at 96/144/192 DPI; reused-menu theme changes, measured desktop translucency and opaque fallback verified; no panel actions or technical subtitles; slider coalescing, identities, readback, failure, automatic recovery without write replay and retirement verified; all-displays slider average, write-through and single-display hiding verified; presets submenu rendered in EN/FR; no hardware calls or user settings changes.\n" + string.Join("\n", backdropResults));
     }
 
     private static async Task VerifyGlassAsync(string directory, HardwareClient hardware, List<string> results)

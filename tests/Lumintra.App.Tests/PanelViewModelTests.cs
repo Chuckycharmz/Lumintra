@@ -73,6 +73,20 @@ public sealed class PanelViewModelTests
     }
 
     [Fact]
+    public async Task ApplyPresetSetsAllDisplays()
+    {
+        var panel = Panel(Display("a", 40), Display("b", 90), Display("c", null, "DDC/CI off"));
+        Assert.True(panel.SetAll(25));
+        Assert.Equal([25d, 25d], panel.Monitors.Where(monitor => monitor.CanControl).Select(monitor => monitor.Brightness));
+        await Task.Delay(400);
+        lock (_writes) Assert.Equal([("a", 25), ("b", 25)], _writes.OrderBy(write => write.Id));
+        Assert.False(Panel(Display("c", null, "DDC/CI off")).SetAll(100));
+        var single = Panel(Display("solo", 70));
+        Assert.True(single.SetAll(60));
+        Assert.Equal(60, single.Monitors[0].Brightness);
+    }
+
+    [Fact]
     public void AllSliderShowsAverage()
     {
         var panel = Panel(Display("a", 40), Display("b", 81), Display("c", null, "DDC/CI off"));

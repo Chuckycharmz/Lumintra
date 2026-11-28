@@ -1,5 +1,6 @@
 using System.Globalization;
 using Lumintra.Core;
+using Lumintra.Services;
 
 namespace Lumintra.Presentation;
 
@@ -40,4 +41,9 @@ internal static class UiText
     public static string TrayBrightness(int percent) => LocalizedText.Format(Language, "TrayBrightness", percent);
     public static string TrayNoAdjustable => Text("TrayNoAdjustable");
     public static string AllDisplays => Text("AllDisplays");
+    public static string Presets => Text("Presets");
+    public static string SavePresetAs => Text("SavePresetAs");
+    public static string PresetName(BrightnessPreset preset) => Text("Preset" + preset);
+    public static string PresetItem(BrightnessPreset preset, int percent) =>
+        LocalizedText.Format(Language, "PresetItem", PresetName(preset), percent);
 }

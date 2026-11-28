@@ -14,6 +14,35 @@ public record AppSettings
     public string Theme { get; init; } = "Dark";
     public string Language { get; init; } = LocalizedText.DefaultLanguage;
     public bool StartupInitialized { get; init; }
+    public BrightnessPresets Presets { get; init; } = new();
+}
+
+public enum BrightnessPreset { Day, Evening, Night }
+
+public sealed record BrightnessPresets(int Day = 100, int Evening = 60, int Night = 25)
+{
+    public int Get(BrightnessPreset preset) => preset switch
+    {
+        BrightnessPreset.Day => Day,
+        BrightnessPreset.Evening => Evening,
+        BrightnessPreset.Night => Night,
+        _ => throw new ArgumentOutOfRangeException(nameof(preset))
+    };
+
+    public BrightnessPresets With(BrightnessPreset preset, int percent)
+    {
+        percent = Math.Clamp(percent, 0, 100);
+        return preset switch
+        {
+            BrightnessPreset.Day => this with { Day = percent },
+            BrightnessPreset.Evening => this with { Evening = percent },
+            BrightnessPreset.Night => this with { Night = percent },
+            _ => throw new ArgumentOutOfRangeException(nameof(preset))
+        };
+    }
+
+    internal BrightnessPresets Normalized() =>
+        new(Math.Clamp(Day, 0, 100), Math.Clamp(Evening, 0, 100), Math.Clamp(Night, 0, 100));
 }
 
 public sealed class SettingsStore(string? directory = null)
@@ -33,7 +62,11 @@ public sealed class SettingsStore(string? directory = null)
             var settings = JsonSerializer.Deserialize<AppSettings>(stream);
             if (settings is null || string.IsNullOrWhiteSpace(settings.Theme))
                 throw new JsonException(LocalizedText.Choose("Invalid settings.", "Paramètres invalides."));
-            return settings with { Language = LocalizedText.Supported(settings.Language) ?? LocalizedText.DefaultLanguage };
+            return settings with
+            {
+                Language = LocalizedText.Supported(settings.Language) ?? LocalizedText.DefaultLanguage,
+                Presets = settings.Presets?.Normalized() ?? new()
+            };
         }
         catch (Exception exception) when (exception is FileNotFoundException or DirectoryNotFoundException)
         {
@@ -63,7 +96,8 @@ public sealed class SettingsStore(string? directory = null)
                 {
                     Theme = settings.Theme,
                     Language = LocalizedText.Supported(settings.Language) ?? LocalizedText.DefaultLanguage,
-                    StartupInitialized = settings.StartupInitialized
+                    StartupInitialized = settings.StartupInitialized,
+                    Presets = (settings.Presets ?? new()).Normalized()
                 });
                 stream.Flush(flushToDisk: true);
             }

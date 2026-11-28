@@ -235,12 +235,21 @@ internal sealed class ApplicationHost
         }
     }
 
-    internal static MenuItem Item(string title, string icon, Action action)
+    internal static MenuItem Item(string title, string? icon, Action action)
     {
-        var glyph = new LucideIcon { IconName = icon, Width = 20, Height = 20 };
-        glyph.SetResourceReference(LucideIcon.StrokeProperty, "TextBrush");
-        var item = new MenuItem { Header = title, Icon = glyph };
-        item.Click += (_, _) => { UiText.Apply(UiText.Language); action(); };
+        var item = new MenuItem { Header = title };
+        if (icon is not null)
+        {
+            var glyph = new LucideIcon { IconName = icon, Width = 20, Height = 20 };
+            glyph.SetResourceReference(LucideIcon.StrokeProperty, "TextBrush");
+            item.Icon = glyph;
+        }
+        item.Click += (_, args) =>
+        {
+            if (args.OriginalSource != item) return;
+            UiText.Apply(UiText.Language);
+            action();
+        };
         return item;
     }
 
@@ -260,6 +269,7 @@ internal sealed class ApplicationHost
         _detectItem.IsEnabled = !_model.Busy;
         _detectItem.ToolTip = _model.Status;
         _menu.Items.Add(_detectItem);
+        _menu.Items.Add(BuildPresetsMenu());
         _menu.Items.Add(new Separator());
         _startupItem = Item(UiText.Startup, "power", () => SetStartup(_startupItem.IsChecked));
         _startupItem.IsCheckable = true;
@@ -282,6 +292,40 @@ internal sealed class ApplicationHost
         item.IsChecked = selected;
         _menu.Items.Add(item);
     }
+
+    private static readonly BrightnessPreset[] Presets = [BrightnessPreset.Day, BrightnessPreset.Evening, BrightnessPreset.Night];
+
+    internal static MenuItem PresetsMenu(BrightnessPresets presets, bool enabled, Action<BrightnessPreset> apply, Action<BrightnessPreset> save)
+    {
+        var root = Item(UiText.Presets, "sun", () => { });
+        foreach (var preset in Presets)
+        {
+            var item = Item(UiText.PresetItem(preset, presets.Get(preset)), null, () => apply(preset));
+            item.IsEnabled = enabled;
+            root.Items.Add(item);
+        }
+        root.Items.Add(new Separator());
+        var saveRoot = Item(UiText.SavePresetAs, null, () => { });
+        saveRoot.IsEnabled = enabled;
+        foreach (var preset in Presets)
+            saveRoot.Items.Add(Item(UiText.PresetName(preset), null, () => save(preset)));
+        root.Items.Add(saveRoot);
+        return root;
+    }
+
+    private MenuItem BuildPresetsMenu() => PresetsMenu(_settings.Presets, _model.Monitors.Any(monitor => monitor.CanControl),
+        preset =>
+        {
+            _menu.IsOpen = false;
+            _model.SetAll(_settings.Presets.Get(preset));
+        },
+        preset =>
+        {
+            _menu.IsOpen = false;
+            if (!_model.Monitors.Any(monitor => monitor.CanControl)) return;
+            _settings = _settings with { Presets = _settings.Presets.With(preset, _model.AllBrightness) };
+            SaveSettings();
+        });
 
     private void Notify(string message, bool error = false) => _tray.ShowBalloonTip(5000,
         AppIdentity.DisplayName, message, error ? Forms.ToolTipIcon.Warning : Forms.ToolTipIcon.Info);

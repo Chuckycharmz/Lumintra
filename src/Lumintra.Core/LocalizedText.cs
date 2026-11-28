@@ -42,6 +42,12 @@ public static class LocalizedText
         ["TrayBrightness"] = "Lumintra — brightness {0} %",
         ["TrayNoAdjustable"] = "Lumintra — no adjustable display",
         ["AllDisplays"] = "All displays",
+        ["Presets"] = "Presets",
+        ["PresetDay"] = "Day",
+        ["PresetEvening"] = "Evening",
+        ["PresetNight"] = "Night",
+        ["PresetItem"] = "{0} — {1} %",
+        ["SavePresetAs"] = "Save current values as…",
     };
 
     public static IReadOnlyDictionary<string, string> French { get; } = new Dictionary<string, string>
@@ -74,6 +80,12 @@ public static class LocalizedText
         ["TrayBrightness"] = "Lumintra — luminosité {0} %",
         ["TrayNoAdjustable"] = "Lumintra — aucun écran réglable",
         ["AllDisplays"] = "Tous les écrans",
+        ["Presets"] = "Préréglages",
+        ["PresetDay"] = "Jour",
+        ["PresetEvening"] = "Soir",
+        ["PresetNight"] = "Nuit",
+        ["PresetItem"] = "{0} — {1} %",
+        ["SavePresetAs"] = "Enregistrer les valeurs actuelles comme…",
     };
 
     public static string Get(string language, string key) => (language == "fr" ? French : English)[key];

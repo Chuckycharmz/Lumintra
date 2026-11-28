@@ -47,7 +47,7 @@ public sealed class SettingsStoreTests : IDisposable
         store.Save(expected);
         Assert.Equal(expected, store.Load());
         using var json = JsonDocument.Parse(File.ReadAllText(store.FilePath));
-        Assert.Equal(new[] { "Theme", "Language", "StartupInitialized" }, json.RootElement.EnumerateObject().Select(property => property.Name));
+        Assert.Equal(new[] { "Theme", "Language", "StartupInitialized", "Presets" }, json.RootElement.EnumerateObject().Select(property => property.Name));
         Assert.Single(Directory.GetFiles(directory));
     }
 
@@ -95,6 +95,39 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(expected, settings.Language);
         Assert.Equal("Light", settings.Theme);
         Assert.True(settings.StartupInitialized);
+    }
+
+    [Fact]
+    public void DefaultPresetsAre100_60_25()
+    {
+        var presets = new SettingsStore(directory).Load().Presets;
+        Assert.Equal(new BrightnessPresets(100, 60, 25), presets);
+        Assert.Equal([100, 60, 25], new[] { BrightnessPreset.Day, BrightnessPreset.Evening, BrightnessPreset.Night }.Select(presets.Get));
+    }
+
+    [Fact]
+    public void PresetsPersist()
+    {
+        var store = new SettingsStore(directory);
+        var presets = new BrightnessPresets().With(BrightnessPreset.Evening, 45).With(BrightnessPreset.Night, 10);
+        store.Save(new() { Theme = "Light", Presets = presets });
+        Assert.Equal(new BrightnessPresets(100, 45, 10), new SettingsStore(directory).Load().Presets);
+    }
+
+    [Theory]
+    [InlineData("{\"Theme\":\"Light\",\"Language\":\"fr\",\"StartupInitialized\":true}", 100, 60, 25)]
+    [InlineData("{\"Theme\":\"Light\",\"Language\":\"fr\",\"StartupInitialized\":true,\"Presets\":null}", 100, 60, 25)]
+    [InlineData("{\"Theme\":\"Light\",\"Language\":\"fr\",\"StartupInitialized\":true,\"Presets\":{\"Night\":5}}", 100, 60, 5)]
+    [InlineData("{\"Theme\":\"Light\",\"Language\":\"fr\",\"StartupInitialized\":true,\"Presets\":{\"Day\":150,\"Evening\":-3,\"Night\":30}}", 100, 0, 30)]
+    public void LegacySettingsWithoutPresetsLoad(string contents, int day, int evening, int night)
+    {
+        Directory.CreateDirectory(directory);
+        var store = new SettingsStore(directory);
+        File.WriteAllText(store.FilePath, contents);
+        var settings = store.Load();
+        Assert.Null(store.Warning);
+        Assert.Equal(new BrightnessPresets(day, evening, night), settings.Presets);
+        Assert.Equal(("Light", "fr", true), (settings.Theme, settings.Language, settings.StartupInitialized));
     }
 
     [Theory]
