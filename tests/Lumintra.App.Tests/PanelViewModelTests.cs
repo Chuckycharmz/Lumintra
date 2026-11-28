@@ -45,4 +45,42 @@ public sealed class PanelViewModelTests
         Assert.Null(panel.StepAll(-120));
         Assert.Empty(_writes);
     }
+
+    [Fact]
+    public void AllSliderHiddenWithOneDisplay()
+    {
+        Assert.False(Panel(Display("a", 40)).ShowAll);
+        Assert.False(Panel(Display("a", 40), Display("c", null, "DDC/CI off")).ShowAll);
+        Assert.False(Panel().ShowAll);
+        var panel = Panel(Display("a", 40), Display("b", 60));
+        Assert.True(panel.ShowAll);
+        var changes = new List<string?>();
+        panel.PropertyChanged += (_, args) => changes.Add(args.PropertyName);
+        panel.Monitors[0].Retire();
+        Assert.False(panel.ShowAll);
+        Assert.Contains(nameof(PanelViewModel.ShowAll), changes);
+    }
+
+    [Fact]
+    public async Task AllSliderSetsEveryDisplay()
+    {
+        var panel = Panel(Display("a", 40), Display("b", 90), Display("c", null, "DDC/CI off"));
+        panel.AllBrightness = 30;
+        Assert.Equal([30d, 30d], panel.Monitors.Where(monitor => monitor.CanControl).Select(monitor => monitor.Brightness));
+        Assert.Equal(30, panel.AllBrightness);
+        await Task.Delay(400);
+        lock (_writes) Assert.Equal([("a", 30), ("b", 30)], _writes.OrderBy(write => write.Id));
+    }
+
+    [Fact]
+    public void AllSliderShowsAverage()
+    {
+        var panel = Panel(Display("a", 40), Display("b", 81), Display("c", null, "DDC/CI off"));
+        Assert.Equal(61, panel.AllBrightness);
+        var changes = new List<string?>();
+        panel.PropertyChanged += (_, args) => changes.Add(args.PropertyName);
+        panel.Monitors[0].Brightness = 20;
+        Assert.Equal(51, panel.AllBrightness);
+        Assert.Contains(nameof(PanelViewModel.AllBrightness), changes);
+    }
 }

@@ -125,12 +125,13 @@ internal static class VisualCheck
         }
         await VerifySliderAsync();
         await VerifyRecoveryAsync();
+        VerifyAllDisplaysSlider();
         }
         TrayIconFactory.Export(Path.Combine(directory, "Lumintra.ico"));
         await VerifyGlassAsync(directory, hardware, backdropResults);
         await hardware.DisposeAsync();
         UiText.Apply("en");
-        File.WriteAllText(Path.Combine(directory, "result.txt"), "PASS: 9 SVG loaded; EN/FR compact panel and menus in dark/light at 96/144/192 DPI; reused-menu theme changes, measured desktop translucency and opaque fallback verified; no panel actions or technical subtitles; slider coalescing, identities, readback, failure, automatic recovery without write replay and retirement verified; no hardware calls or user settings changes.\n" + string.Join("\n", backdropResults));
+        File.WriteAllText(Path.Combine(directory, "result.txt"), "PASS: 9 SVG loaded; EN/FR compact panel and menus in dark/light at 96/144/192 DPI; reused-menu theme changes, measured desktop translucency and opaque fallback verified; no panel actions or technical subtitles; slider coalescing, identities, readback, failure, automatic recovery without write replay and retirement verified; all-displays slider average, write-through and single-display hiding verified; no hardware calls or user settings changes.\n" + string.Join("\n", backdropResults));
     }
 
     private static async Task VerifyGlassAsync(string directory, HardwareClient hardware, List<string> results)
@@ -294,6 +295,29 @@ internal static class VisualCheck
         monitor.Retire();
         await Task.Delay(200);
         if (calls.Count != 2) throw new InvalidOperationException("Commande envoyee apres retrait du moniteur.");
+    }
+
+    private static void VerifyAllDisplaysSlider()
+    {
+        var model = new PanelViewModel();
+        Task<HardwareResponse> Send(string id, int percent) => Task.FromResult(new HardwareResponse(Brightness: percent));
+        model.Replace([new("all-1", "Monitor one", "test", 40, null), new("all-2", "Monitor two", "test", 80, null)], Send);
+        var window = new PanelWindow(model) { KeepOpen = true, AllowClose = true, Left = -2000, Top = -2000 };
+        try
+        {
+            window.Show();
+            window.UpdateLayout();
+            var slider = Descendants(window.AllDisplays).OfType<Slider>().Single();
+            if (!window.AllDisplays.IsVisible || slider.Value != 60)
+                throw new InvalidOperationException("The all-displays slider must be visible and show the average.");
+            slider.Value = 33;
+            if (model.Monitors.Any(monitor => monitor.Brightness != 33))
+                throw new InvalidOperationException("The all-displays slider did not set every display.");
+            model.Replace([new("all-1", "Monitor one", "test", 40, null)], Send);
+            window.UpdateLayout();
+            if (window.AllDisplays.IsVisible) throw new InvalidOperationException("The all-displays slider must be hidden with one display.");
+        }
+        finally { model.Replace([], Send); window.Close(); }
     }
 
     private static async Task VerifyRecoveryAsync()

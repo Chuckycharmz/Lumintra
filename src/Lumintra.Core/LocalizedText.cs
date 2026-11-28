@@ -41,6 +41,7 @@ public static class LocalizedText
         ["CountMany"] = "{0} displays connected",
         ["TrayBrightness"] = "Lumintra — brightness {0} %",
         ["TrayNoAdjustable"] = "Lumintra — no adjustable display",
+        ["AllDisplays"] = "All displays",
     };
 
     public static IReadOnlyDictionary<string, string> French { get; } = new Dictionary<string, string>
@@ -72,6 +73,7 @@ public static class LocalizedText
         ["CountMany"] = "{0} écrans connectés",
         ["TrayBrightness"] = "Lumintra — luminosité {0} %",
         ["TrayNoAdjustable"] = "Lumintra — aucun écran réglable",
+        ["AllDisplays"] = "Tous les écrans",
     };
 
     public static string Get(string language, string key) => (language == "fr" ? French : English)[key];

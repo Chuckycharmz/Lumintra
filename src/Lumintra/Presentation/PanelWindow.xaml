@@ -15,6 +15,16 @@
       <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="700" x:Name="MonitorScroll">
         <StackPanel>
         <ProgressBar Height="2" IsIndeterminate="True" Margin="0,8" Visibility="{Binding Busy, Converter={StaticResource BooleanVisibility}}" Foreground="{DynamicResource ActiveBrush}" Background="{DynamicResource BorderBrush}" />
+        <StackPanel x:Name="AllDisplays" Margin="0,12,0,0" Visibility="{Binding ShowAll, Converter={StaticResource BooleanVisibility}}">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding AllDisplaysLabel}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <TextBlock Grid.Column="1" Text="{Binding AllValueText}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" />
+          </Grid>
+          <Slider Value="{Binding AllBrightness, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Margin="-2,8,-2,0"
+                  AutomationProperties.Name="{Binding AllDisplaysLabel}" />
+          <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,12,0,0" />
+        </StackPanel>
         <ItemsControl ItemsSource="{Binding Monitors}">
           <ItemsControl.ItemTemplate>
             <DataTemplate>

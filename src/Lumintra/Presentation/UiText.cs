@@ -39,4 +39,5 @@ internal static class UiText
     public static string StartupResult(bool enabled) => Text(enabled ? "StartupOn" : "StartupOff");
     public static string TrayBrightness(int percent) => LocalizedText.Format(Language, "TrayBrightness", percent);
     public static string TrayNoAdjustable => Text("TrayNoAdjustable");
+    public static string AllDisplays => Text("AllDisplays");
 }

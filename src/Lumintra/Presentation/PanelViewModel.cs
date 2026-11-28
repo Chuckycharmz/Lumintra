@@ -24,6 +24,26 @@ public sealed class PanelViewModel : Observable
     public bool CanDetect => !Busy;
     public bool ShowStatus => Monitors.Count == 0;
     public string Count => UiText.DisplayCount(Monitors.Count);
+    public bool ShowAll => Monitors.Count(monitor => monitor.CanControl) >= 2;
+    public string AllDisplaysLabel => UiText.AllDisplays;
+    public string AllValueText => $"{AllBrightness} %";
+
+    public int AllBrightness
+    {
+        get
+        {
+            var adjustable = Monitors.Where(monitor => monitor.CanControl).ToList();
+            return adjustable.Count == 0 ? 0 : Average(adjustable);
+        }
+        set => SetAll(value);
+    }
+
+    public bool SetAll(int percent)
+    {
+        var adjustable = Monitors.Where(monitor => monitor.CanControl).ToList();
+        foreach (var monitor in adjustable) monitor.Brightness = Math.Clamp(percent, 0, 100);
+        return adjustable.Count > 0;
+    }
 
     public int? StepAll(int wheelDelta)
     {
@@ -42,12 +62,31 @@ public sealed class PanelViewModel : Observable
 
     internal void Replace(IEnumerable<MonitorSnapshot> monitors, Func<string, int, Task<HardwareResponse>> send)
     {
-        foreach (var monitor in Monitors) monitor.Retire();
+        foreach (var monitor in Monitors) { monitor.PropertyChanged -= OnMonitorChanged; monitor.Retire(); }
         Monitors.Clear();
         var index = 1;
-        foreach (var monitor in monitors) Monitors.Add(new(monitor, index++, send, RecoveryRequested));
+        foreach (var monitor in monitors)
+        {
+            var model = new MonitorViewModel(monitor, index++, send, RecoveryRequested);
+            model.PropertyChanged += OnMonitorChanged;
+            Monitors.Add(model);
+        }
         Changed(nameof(Count));
         Changed(nameof(ShowStatus));
+        Changed(nameof(AllDisplaysLabel));
+        AllChanged();
+    }
+
+    private void OnMonitorChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName is nameof(MonitorViewModel.Brightness) or nameof(MonitorViewModel.CanControl)) AllChanged();
+    }
+
+    private void AllChanged()
+    {
+        Changed(nameof(ShowAll));
+        Changed(nameof(AllBrightness));
+        Changed(nameof(AllValueText));
     }
 }
 
