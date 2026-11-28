@@ -2,7 +2,8 @@ param(
     [ValidateSet('Build', 'Test', 'Publish', 'TestPortable')]
     [string]$Task = 'Build',
     [ValidateSet('win-x64', 'win-arm64')]
-    [string]$Runtime = 'win-x64'
+    [string]$Runtime = 'win-x64',
+    [string]$PortableDirectory = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -11,6 +12,7 @@ $env:DOTNET_NOLOGO = '1'
 $localSdk = Join-Path $env:LOCALAPPDATA 'Microsoft\dotnet\dotnet.exe'
 $dotnet = if (Test-Path $localSdk) { $localSdk } else { 'dotnet' }
 $staging = $null
+$portableRoot = if ($PortableDirectory) { $PortableDirectory } else { "artifacts/portable/$Runtime" }
 Push-Location $PSScriptRoot
 try {
     switch ($Task) {
@@ -26,7 +28,7 @@ try {
             Get-Content artifacts/visual-check/result.txt
         }
         'TestPortable' {
-            $executable = Join-Path $PSScriptRoot "artifacts/portable/$Runtime/Lumintra.exe"
+            $executable = Join-Path $PSScriptRoot "$portableRoot/Lumintra.exe"
             if (-not (Test-Path $executable)) { throw 'Publier avec -Task Publish avant le test portable.' }
             if (@(Get-Process Lumintra -ErrorAction SilentlyContinue).Count -gt 0) {
                 throw 'Quitter Lumintra avant le test portable; aucune instance utilisateur ne sera arretee automatiquement.'
@@ -132,12 +134,13 @@ try {
             Copy-Item README.md, THIRD-PARTY-NOTICES.md -Destination $output -Force
             $notices = Join-Path (Resolve-Path $staging) 'notices.zip'
             Compress-Archive -Path "$licenseDirectory/*", "$output/README.md", "$output/THIRD-PARTY-NOTICES.md" -DestinationPath $notices
-            $portable = "artifacts/portable/$Runtime"
+            $portable = $portableRoot
             & $dotnet publish src/Lumintra/Lumintra.csproj -c Release -r $Runtime -p:PublishProfile=Portable -p:DebugType=None -p:DebugSymbols=false "-p:PortableNoticesArchive=$notices" -o $portable --nologo
             if ($LASTEXITCODE -ne 0) { throw 'Publication portable echouee.' }
             $files = @(Get-ChildItem $portable -Recurse -File)
             if ($files.Count -ne 1 -or $files[0].Name -ne 'Lumintra.exe') { throw 'La publication portable doit contenir uniquement Lumintra.exe.' }
-            $archive = "artifacts/Lumintra-1.0.0-$Runtime.zip"
+            $version = ([xml](Get-Content Directory.Build.props -Raw)).Project.PropertyGroup.Version
+            $archive = "artifacts/Lumintra-$version-$Runtime.zip"
             Compress-Archive -Path "$portable/Lumintra.exe" -DestinationPath $archive -Force
             Get-Item "$portable/Lumintra.exe" | Select-Object FullName, Length
             Get-FileHash "$portable/Lumintra.exe", $archive -Algorithm SHA256 | Format-List

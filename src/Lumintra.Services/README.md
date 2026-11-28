@@ -7,10 +7,14 @@ La solution et les props communes ne sont pas modifies.
 ## API publique
 
 - `AppIdentity.DisplayName` et `AppIdentity.StableId` : constantes `Lumintra`.
-- `AppSettings` : record avec `Theme = "Dark"`, `Language = "en"` et `StartupInitialized = false`.
+- `AppSettings` : record avec `Theme = "Dark"`, `Language` (langue de Windows : `fr` ou `en`),
+  `StartupInitialized = false` et `Presets` (`BrightnessPresets` : Jour 100, Soir 60, Nuit 25).
 - `SettingsStore(string? directory = null)` : `Load()`, `Save(AppSettings)` et
   `string? Warning { get; private set; }`.
-- `StartupService()` : `StartupState Read()` et `void SetEnabled(bool enabled)`.
+- `StartupService()` : `StartupState Read()`, `void SetEnabled(bool enabled)` et
+  `bool UpdatePathIfMoved()` (réécrit l'entrée `Run` existante si l'EXE a été déplacé).
+- `AppLog.Write(string context, Exception exception)` : journal local
+  `%LOCALAPPDATA%\Lumintra\lumintra.log`.
 - `StartupState(bool Enabled, string? Warning)` : record.
 - `SingleInstance()` : `bool TryAcquire()` et `IDisposable`.
 - `HardwareClient(string? executablePath = null)` : `DetectAsync(CancellationToken)`
