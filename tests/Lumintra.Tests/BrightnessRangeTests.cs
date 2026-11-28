@@ -63,6 +63,35 @@ public class BrightnessRangeTests
         Assert.Equal(expected, BrightnessRange.Step(current, wheelDelta));
 
     [Theory]
+    [InlineData(20, 120, 30)]
+    [InlineData(30, -120, 20)]
+    [InlineData(25, 120, 30)]
+    [InlineData(100, 120, 100)]
+    [InlineData(0, -120, 0)]
+    public void StepMovesToTheNextLevelOnATenPercentPanel(int current, int wheelDelta, int expected) =>
+        Assert.Equal(expected, BrightnessRange.Step(current, wheelDelta, [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]));
+
+    [Theory]
+    [InlineData(0, 120, 25)]
+    [InlineData(25, 120, 50)]
+    [InlineData(50, -120, 25)]
+    [InlineData(25, -120, 0)]
+    [InlineData(75, 240, 100)]
+    [InlineData(100, 120, 100)]
+    public void StepMovesOneLevelPerNotchOnAQuarterPanel(int current, int wheelDelta, int expected) =>
+        Assert.Equal(expected, BrightnessRange.Step(current, wheelDelta, [0, 25, 50, 75, 100]));
+
+    [Theory]
+    [InlineData(50, 120, 55)]
+    [InlineData(50, -120, 45)]
+    [InlineData(98, 120, 100)]
+    public void ContinuousDisplaysKeepFivePercentSteps(int current, int wheelDelta, int expected)
+    {
+        Assert.Equal(expected, BrightnessRange.Step(current, wheelDelta, null));
+        Assert.Equal(expected, BrightnessRange.Step(current, wheelDelta, []));
+    }
+
+    [Theory]
     [InlineData("en", "The brightness range is invalid.")]
     [InlineData("fr", "La plage de luminosité est invalide.")]
     [InlineData("fr-CA", "La plage de luminosité est invalide.")]
@@ -81,6 +110,16 @@ public class BrightnessRangeTests
         {
             CultureInfo.CurrentUICulture = previousCulture;
         }
+    }
+
+    [Fact]
+    public void SnapshotLevelsSurviveTheWorkerProtocol()
+    {
+        var json = JsonSerializer.Serialize(new HardwareResponse([new("panel", "Panel", "WMI", 20, null, Levels: [0, 50, 100])]));
+        var monitor = Assert.Single(JsonSerializer.Deserialize<HardwareResponse>(json)!.Monitors!);
+        Assert.Equal([0, 50, 100], monitor.Levels!);
+        var legacy = JsonSerializer.Deserialize<MonitorSnapshot>("{\"Id\":\"a\",\"Name\":\"A\",\"Connection\":\"HDMI\",\"Brightness\":40}");
+        Assert.Null(legacy!.Levels);
     }
 
     [Fact]

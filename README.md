@@ -26,8 +26,8 @@ protégé votre ordinateur ». Cliquez sur **Informations complémentaires**, pu
 - **Clic gauche** sur l'icône : panneau avec un curseur par écran. Avec au moins deux
   écrans réglables, un curseur **Tous les écrans** en haut du panneau affiche la moyenne
   et règle tous les écrans à la même valeur.
-- **Molette** sur l'icône : ±5 % sur tous les écrans réglables. L'info-bulle de l'icône
-  indique la nouvelle luminosité.
+- **Molette** sur l'icône : ±5 % sur tous les écrans réglables (palier suivant pour un écran
+  intégré qui n'accepte que certains niveaux). L'info-bulle de l'icône indique la nouvelle luminosité.
 - **Clic droit** : détection des écrans, **Préréglages** (Jour 100 %, Soir 60 %,
   Nuit 25 %), démarrage avec Windows, thème sombre ou clair, langue, redémarrage et
   fermeture. Un préréglage s'applique à tous les écrans réglables. **Préréglages >
@@ -107,8 +107,8 @@ PC". Click **More info**, then **Run anyway**.
 - **Left-click** the icon: panel with one slider per display. With two or more adjustable
   displays, an **All displays** slider at the top shows the average and sets every display
   to the same value.
-- **Mouse wheel** over the icon: ±5 % on every adjustable display. The icon tooltip shows
-  the new brightness.
+- **Mouse wheel** over the icon: ±5 % on every adjustable display (next supported level for a
+  built-in panel that only accepts certain levels). The icon tooltip shows the new brightness.
 - **Right-click**: detect displays, **Presets** (Day 100 %, Evening 60 %, Night 25 %),
   Start with Windows, dark or light theme, language, restart and quit. A preset applies to
   every adjustable display. **Presets > Save current values as…** replaces Day, Evening or

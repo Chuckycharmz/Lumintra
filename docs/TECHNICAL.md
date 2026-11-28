@@ -54,6 +54,9 @@ consommer la molette au-dessus de l'icône; tous les autres événements sont tr
 
 Les deltas sont cumulés pendant 150 ms, puis `BrightnessRange.Step` applique 5 % par cran
 (120), bornés entre 0 et 100, à chaque écran réglable à partir de sa propre valeur.
+Les panneaux WMI à paliers (par exemple tous les 10 ou 25 %) exposent leurs niveaux dans
+`MonitorSnapshot.Levels`; la molette passe alors au palier suivant dans son sens, sinon
+une demande de 25 % depuis 20 % serait ramenée à 20 % par l'arrondi au niveau le plus proche.
 Un delta partiel de pavé tactile compte pour un cran par fenêtre de 150 ms. L'info-bulle
 affiche la moyenne obtenue, puis revient à « Lumintra » quand le curseur quitte l'icône.
 L'identifiant de l'icône WinForms (`_window`, `_id`) est lu par réflexion; si une future

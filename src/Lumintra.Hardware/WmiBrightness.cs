@@ -96,6 +96,8 @@ internal sealed class WmiBrightnessControl(string instanceName, string brightnes
 {
     private byte[] levels = [];
 
+    public IReadOnlyList<byte>? DiscreteLevels => levels.Length == 0 ? null : levels;
+
     public BrightnessReading Read()
     {
         using var item = new ManagementObject(brightnessPath);

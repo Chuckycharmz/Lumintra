@@ -39,6 +39,20 @@ public sealed class PanelViewModelTests
     }
 
     [Fact]
+    public async Task WheelMovesDiscretePanelsToTheNextLevelAndContinuousMonitorsByFive()
+    {
+        var panel = Panel(
+            new MonitorSnapshot("laptop", "laptop", "test", 20, null, Levels: [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]),
+            Display("ddc", 40));
+        panel.StepAll(120);
+        Assert.Equal([30d, 45d], panel.Monitors.Select(monitor => monitor.Brightness));
+        panel.StepAll(-120);
+        Assert.Equal([20d, 40d], panel.Monitors.Select(monitor => monitor.Brightness));
+        await Task.Delay(400);
+        lock (_writes) Assert.Contains(("laptop", 20), _writes);
+    }
+
+    [Fact]
     public void WheelWithoutAdjustableDisplayDoesNothing()
     {
         var panel = Panel(Display("c", null, "DDC/CI off"));

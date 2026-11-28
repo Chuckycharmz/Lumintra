@@ -50,7 +50,7 @@ public sealed class PanelViewModel : Observable
         var adjustable = Monitors.Where(monitor => monitor.CanControl).ToList();
         if (adjustable.Count == 0) return null;
         foreach (var monitor in adjustable)
-            monitor.Brightness = BrightnessRange.Step((int)Math.Round(monitor.Brightness), wheelDelta);
+            monitor.Brightness = BrightnessRange.Step((int)Math.Round(monitor.Brightness), wheelDelta, monitor.Levels);
         return Average(adjustable);
     }
 
@@ -116,6 +116,7 @@ public sealed class MonitorViewModel : Observable
         Name = snapshot.Name;
         Number = number.ToString("00");
         Connection = snapshot.Connection;
+        Levels = snapshot.Levels;
         _brightness = snapshot.Brightness ?? 0;
         _hasReading = snapshot.Brightness.HasValue;
         _canControl = snapshot.CanControl;
@@ -126,6 +127,7 @@ public sealed class MonitorViewModel : Observable
     public string Name { get; }
     public string Number { get; }
     public string Connection { get; }
+    internal IReadOnlyList<int>? Levels { get; }
     public string Status => _status;
     public bool HasIssue => _hasIssue && !_retired;
     public bool CanControl => _canControl && !_retired;

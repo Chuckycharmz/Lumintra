@@ -1,7 +1,8 @@
 namespace Lumintra.Core;
 
 public sealed record MonitorSnapshot(string Id, string Name, string Connection,
-    int? Brightness, string? UnavailableReason, uint Minimum = 0, uint Maximum = 100)
+    int? Brightness, string? UnavailableReason, uint Minimum = 0, uint Maximum = 100,
+    IReadOnlyList<int>? Levels = null)
 {
     public bool CanControl => Brightness.HasValue && UnavailableReason is null;
 }

@@ -185,7 +185,11 @@ internal sealed class HardwareService(IMonitorApi api, IDisplaySource displaySou
 
             snapshot = control is null
                 ? snapshot with { UnavailableReason = $"{string.Join(" ", errors)} {DdcHelp}" }
-                : snapshot with { Brightness = reading.Range.ToPercent(reading.Current), Minimum = reading.Minimum, Maximum = reading.Maximum };
+                : snapshot with
+                {
+                    Brightness = reading.Range.ToPercent(reading.Current), Minimum = reading.Minimum, Maximum = reading.Maximum,
+                    Levels = control.DiscreteLevels?.Select(level => reading.Range.ToPercent(level)).Distinct().Order().ToArray()
+                };
             entries.Add(snapshot.Id, new(snapshot, control, display.Handle, target.Id, isDdc, wmiInstance));
         }
     }

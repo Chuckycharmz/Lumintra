@@ -20,6 +20,8 @@ internal interface IBrightnessControl
 {
     BrightnessReading Read();
     BrightnessReading ReadAfterWrite() => Read();
+    // Supported raw levels when the panel only accepts discrete values (WMI); null for continuous controls.
+    IReadOnlyList<byte>? DiscreteLevels => null;
     void Write(uint value);
 }
 

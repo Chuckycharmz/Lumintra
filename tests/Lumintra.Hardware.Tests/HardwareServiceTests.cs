@@ -773,6 +773,7 @@ public class HardwareServiceTests
         Assert.Equal(PanelId, monitor.Id);
         Assert.Equal(20u, monitor.Minimum);
         Assert.Equal(100u, monitor.Maximum);
+        Assert.Equal([0, 50, 100], monitor.Levels!);
         var response = fixture.Service.Set(PanelId, 75);
         Assert.Equal(50, response.Brightness);
         Assert.NotNull(response.Warning);
@@ -914,6 +915,7 @@ public class HardwareServiceTests
     {
         internal List<string> Events { get; } = [];
         internal byte[] Levels { get; set; } = [0, 100];
+        public IReadOnlyList<byte>? DiscreteLevels => Levels;
         private uint current = 60;
 
         public BrightnessReading Read()

@@ -33,6 +33,21 @@ public readonly record struct BrightnessRange(uint Minimum, uint Maximum)
         return (int)Math.Clamp((long)current + (long)notches * step, 0, 100);
     }
 
+    // Panels with coarse WMI levels (e.g. every 10 or 25 %) would round a 5 % request back to the current level;
+    // move to the next supported level in the wheel's direction instead.
+    public static int Step(int current, int wheelDelta, IReadOnlyList<int>? levels, int step = 5)
+    {
+        var target = Step(current, wheelDelta, step);
+        if (levels is null || levels.Count == 0 || wheelDelta == 0) return target;
+        if (wheelDelta > 0)
+        {
+            var above = levels.Where(level => level > current && level >= target).DefaultIfEmpty(-1).Min();
+            return above >= 0 ? Math.Clamp(above, 0, 100) : current;
+        }
+        var below = levels.Where(level => level < current && level <= target).DefaultIfEmpty(-1).Max();
+        return below >= 0 ? Math.Clamp(below, 0, 100) : current;
+    }
+
     private void EnsureValid()
     {
         if (!IsValid)
