@@ -1,4 +1,3 @@
-using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -7,22 +6,13 @@ namespace Lumintra.Presentation;
 
 internal static class TrayIconFactory
 {
+    /// <summary>The golden sun from the icon kit, at the size Windows uses for notification-area icons.</summary>
     public static System.Drawing.Icon Create()
     {
-        var bitmap = Render(32);
-        var encoder = new PngBitmapEncoder();
-        encoder.Frames.Add(BitmapFrame.Create(bitmap));
-        using var stream = new MemoryStream();
-        encoder.Save(stream);
-        stream.Position = 0;
-        using var image = new System.Drawing.Bitmap(stream);
-        var handle = image.GetHicon();
-        try
-        {
-            using var borrowed = System.Drawing.Icon.FromHandle(handle);
-            return (System.Drawing.Icon)borrowed.Clone();
-        }
-        finally { DestroyIcon(handle); }
+        var resource = System.Windows.Application.GetResourceStream(new Uri("pack://application:,,,/Lumintra;component/Brand/Lumintra_Tray.ico"))
+            ?? throw new InvalidOperationException("Missing tray icon resource.");
+        using var stream = resource.Stream;
+        return new System.Drawing.Icon(stream, System.Windows.Forms.SystemInformation.SmallIconSize);
     }
 
     public static void Export(string path)
@@ -68,8 +58,4 @@ internal static class TrayIconFactory
         bitmap.Render(visual);
         return bitmap;
     }
-
-    [DllImport("user32.dll")]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool DestroyIcon(nint icon);
 }

@@ -16,6 +16,7 @@
     <Resource Include="../../assets/lucide/*.svg" Link="Icons/%(Filename)%(Extension)" />
     <Resource Include="../../assets/lumintra.png" Link="Brand/lumintra.png" />
     <Resource Include="../../assets/lumintra_systray.png" Link="Brand/lumintra_systray.png" />
+    <Resource Include="../../assets/Lumintra_Tray.ico" Link="Brand/Lumintra_Tray.ico" />
     <None Include="../../assets/lucide/LICENSE" Link="licenses/Lucide-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../../assets/lucide/README.md" Link="licenses/Lucide-SOURCES.md" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="$(PortableNoticesArchive)" LogicalName="Lumintra.Notices.zip" Condition="'$(PortableNoticesArchive)' != '' And Exists('$(PortableNoticesArchive)')" />
